@@ -160,7 +160,7 @@ A whole Java runtime with five commands from its <code>bin</code> folder, update
 
 ## Support
 
-For support or bug reports, check out the [Unraid forum thread](https://forums.unraid.net/topic/XXXXXXX), open an [issue on GitHub](https://github.com/Kurotaku-sama/unraid.custom.cli.tools/issues) or contact me via Discord: **Kurotaku**. Please describe the exact steps to reproduce the problem, add your Unraid version and, if possible, logs or screenshots of the error.
+For support or bug reports, check out the [Unraid forum thread](https://forums.unraid.net/topic/201495-plugin-custom-cli-tools/), open an [issue on GitHub](https://github.com/Kurotaku-sama/unraid.custom.cli.tools/issues) or contact me via Discord: **Kurotaku**. Please describe the exact steps to reproduce the problem, add your Unraid version and, if possible, logs or screenshots of the error.
 
 ---
 

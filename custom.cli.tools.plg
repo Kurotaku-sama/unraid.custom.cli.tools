@@ -3,7 +3,7 @@
 <!ENTITY name      "custom.cli.tools">
 <!ENTITY author    "Kurotaku">
 <!ENTITY version   "2026.12.01">
-<!ENTITY md5       "">
+<!ENTITY md5       "29035e9f37522ab428db109a5e5a0c88">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "Kurotaku-sama/unraid.custom.cli.tools">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
@@ -14,7 +14,7 @@
         pluginURL="&pluginURL;"
         icon="images/icon.png"
         min="6.9.0"
-        support="https://forums.unraid.net/topic/XXXXXXX">
+        support="https://forums.unraid.net/topic/201495-plugin-custom-cli-tools/">
 
 <CHANGES>
 ###2026.12.01 - Initial Release

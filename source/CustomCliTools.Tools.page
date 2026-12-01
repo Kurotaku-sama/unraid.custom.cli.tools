@@ -25,7 +25,7 @@ foreach ($cfg_cct['tools_directories'] as $tools_directory)
 <script>
 const plugin = "<?=$plugin?>";
 const plugin_name = "<?=plugin_title?>";
-const plugin_support_url = "";
+const plugin_support_url = "https://forums.unraid.net/topic/201495-plugin-custom-cli-tools/";
 const plugin_github_url = "https://github.com/Kurotaku-sama/unraid.custom.cli.tools";
 const cfg_cct = <?=json_encode($cfg_cct)?>;
 
