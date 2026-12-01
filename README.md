@@ -171,7 +171,7 @@ For support or bug reports, check out the [Unraid forum thread](https://forums.u
 - Commands that Unraid or other plugins bring along are never replaced.
 - Every command runs as root. If others in your network can write to the share with your tool folder, they could swap a tool for a harmful file with the same name, which then runs as root the next time it is used. So only you should be able to change files there. Check it on the **Shares** tab under **SMB Security Settings** and **NFS Security Settings** of the share: **Export: No**, or **Private** with only your own user on Read/Write, is safe.
 - Uninstalling removes all commands, your settings and tool files stay. Installing the plugin again brings everything back.
-- The configuration is stored in `/boot/config/plugins/custom.cli.tools/` (`tools.json`, `commands.json`, `tags.json`). If one of these files is ever damaged, the [samples](samples) folder shows how they are built.
+- The configuration is stored in `/boot/config/plugins/custom.cli.tools/` (`tools.json`, `commands.json`, `tags.json`). If one of these files is ever damaged, the [json_samples](json_samples) folder shows how they are built.
 
 ---
 
