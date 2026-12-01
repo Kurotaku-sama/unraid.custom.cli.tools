@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custom.cli.tools">
 <!ENTITY author    "Kurotaku">
-<!ENTITY version   "2026.12.01">
-<!ENTITY md5       "29035e9f37522ab428db109a5e5a0c88">
+<!ENTITY version   "2026.12.01-1">
+<!ENTITY md5       "39a2cdaec7ad9263f73892c07ea3dc38">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "Kurotaku-sama/unraid.custom.cli.tools">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
@@ -17,6 +17,13 @@
         support="https://forums.unraid.net/topic/201495-plugin-custom-cli-tools/">
 
 <CHANGES>
+###2026.12.01-1 - Environment variables and registering copied files
+- New section Advanced in the settings of every tool, it also holds the library folder of tool bundles
+- Environment variables per tool, e.g. to keep the settings and data of a program outside of RAM and safe from updates. Values are taken literally, a line ending with a space and a backslash goes on in the next line
+- Files and folders copied into a tool folder by hand can be registered with a click on Register, also as the new version of an installed tool
+- Saving or tagging a copied file no longer registers it on the side, Register does
+- Help: Copied by Hand and Environment Variables, with FileBot as example
+
 ###2026.12.01 - Initial Release
 - Initial release of Custom CLI Tools.
 </CHANGES>
