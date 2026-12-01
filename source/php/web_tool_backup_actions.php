@@ -405,6 +405,11 @@ function validate_tool_entry($meta, $label) {
     if (!is_string($library_folder) || ($library_folder !== '' && !is_valid_bundle_relative_path($library_folder)))
         $problems[] = "{$label}: 'library_folder' is not a valid folder path.";
 
+    // A tool without environment variables has none, the field may be missing
+    $environment = parse_environment($settings['environment'] ?? '');
+    if ($environment['error'] !== null)
+        $problems[] = "{$label}: 'environment': {$environment['error']}";
+
     // A tool bundle only updates from releases, a tool also through an update command or AppImage Update
     $update_provider = $settings['update_provider'] ?? '';
     $allowed_providers = array_keys(release_update_providers);

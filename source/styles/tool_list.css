@@ -349,6 +349,14 @@ html.Theme--azure .tool-no-call-param {
 
 .update-scripts-toggle {}
 
+.advanced-section-toggle {}
+
+/* The advanced settings slide open and closed through collapsible.css */
+.advanced-section {}
+
+/* One NAME=value per line, shown in the same editor as the update scripts (command-textarea in command_list.css) */
+.environment-textarea {}
+
 .update-section-summary {
     cursor: pointer;
 }
@@ -596,3 +604,33 @@ input.swal-tag-search {}
 .swal-assign-tag-cb {}
 
 .swal-delete-tag-cb {}
+
+/* ========================
+   Unregistered Tools
+   ======================== */
+
+/* Note in an item that was copied into a tool folder by hand and only offers Register and Delete */
+.unregistered-hint {
+    text-align: center;
+    margin: 0 0 10px;
+}
+
+/* The choice of the Register dialog: new tool or new version of a registered one, one option per line */
+.register-options {
+    text-align: left;
+}
+
+.register-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    cursor: pointer;
+}
+
+/* The checkbox to delete the old version sits apart from the choices above it */
+.register-delete-old {
+    margin-top: 14px;
+}
+
+.register-delete-old-checkbox {}

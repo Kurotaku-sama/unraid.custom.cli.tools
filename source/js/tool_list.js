@@ -70,8 +70,11 @@ function build_tool_item_html(tool) {
     // A missing file says so in the header and has neither.
     const size_placement = get_meta_placement('show_file_size');
     const date_placement = get_meta_placement('show_modified_date');
+    // A folder that is not registered yet has no size counted
+    const is_unregistered = tool.has_entry === false;
+    const shows_size = !(is_unregistered && is_bundle);
     const header_parts = [
-        size_placement.header ? escape_html(tool.size) : '',
+        size_placement.header && shows_size ? escape_html(tool.size) : '',
         date_placement.header ? escape_html(tool.date) : ''
     ].filter(Boolean);
     let missing_text = is_bundle ? 'Folder not found' : 'File not found';
@@ -103,17 +106,24 @@ function build_tool_item_html(tool) {
     if (!is_script_type)
         update_button_html = `<input type="button" value="Update" onclick="execute_tool_update(this, '${safe_filename_js}')" class="btn-update" style="${tool.can_update ? '' : 'display: none;'}">`;
 
-    return `
-            <div class="collapsible collapsible-fade tool-item" data-tags="${escape_html(tags)}" data-item-key="${safe_item_key}" data-filename="${safe_filename}" data-path="${safe_path}" data-type="${is_bundle ? 'bundle' : 'file'}" data-search-display="${escape_html(shown_name)}" data-search-commands="${escape_html(command_names)}" data-search-file="${safe_filename}">
-                <div class="collapsible-header tool-header" onclick="toggle_tool_item(this)" title="${escape_html(`${tool.path}/${tool.filename}`)}">
-                    <i class="fa fa-chevron-right collapsible-arrow"></i>
-                    ${is_bundle ? '<i class="fa fa-archive bundle-icon" title="Tool bundle"></i>' : ''}
-                    <span class="tool-name ${get_tool_status_class(tool)}">${escape_html(shown_name)}</span>
-                    ${update_icon_html}
-                    <span class="tool-meta">${meta_text}</span>
-                </div>
-                <div class="collapsible-body tool-details">
-                    <div class="collapsible-content tool-details-inner">
+    // A file or folder copied in by hand only offers Register and Delete, settings and tags follow the registration
+    let details_html = `
+                        <input type="hidden" class="tool-origin-dir" value="${safe_path}">
+                        <div class="unregistered-hint">${is_bundle ? 'This folder was copied into the tool folder by hand. Register it to use it as a tool bundle.' : 'This file was copied into the tool folder by hand. Register it to use it as a tool.'}</div>
+
+                        ${build_tool_info_html(tool, size_placement, date_placement)}
+
+                        <div class="tool-buttons">
+                            <div class="tool-button-pair">
+                                <input type="button" value="Register" onclick="register_tool(this, '${safe_filename_js}')">
+                            </div>
+                            <div class="tool-button-pair">
+                                <input type="button" value="Delete" onclick="delete_tool(this, '${safe_filename_js}')">
+                            </div>
+                        </div>`;
+
+    if (!is_unregistered)
+        details_html = `
                         <input type="hidden" class="tool-origin-dir" value="${safe_path}">
                         <input type="hidden" class="tool-original-entry" value="${encode_original_entry(tool)}">
 
@@ -147,7 +157,20 @@ function build_tool_item_html(tool) {
                                 ${update_button_html}
                                 <input type="button" value="Delete" onclick="delete_tool(this, '${safe_filename_js}')">
                             </div>
-                        </div>
+                        </div>`;
+
+    return `
+            <div class="collapsible collapsible-fade tool-item" data-tags="${escape_html(tags)}" data-item-key="${safe_item_key}" data-filename="${safe_filename}" data-path="${safe_path}" data-type="${is_bundle ? 'bundle' : 'file'}" data-search-display="${escape_html(shown_name)}" data-search-commands="${escape_html(command_names)}" data-search-file="${safe_filename}">
+                <div class="collapsible-header tool-header" onclick="toggle_tool_item(this)" title="${escape_html(`${tool.path}/${tool.filename}`)}">
+                    <i class="fa fa-chevron-right collapsible-arrow"></i>
+                    ${is_bundle ? '<i class="fa fa-archive bundle-icon" title="Tool bundle"></i>' : ''}
+                    <span class="tool-name ${get_tool_status_class(tool)}">${escape_html(shown_name)}</span>
+                    ${update_icon_html}
+                    <span class="tool-meta">${meta_text}</span>
+                </div>
+                <div class="collapsible-body tool-details">
+                    <div class="collapsible-content tool-details-inner">
+                        ${details_html}
                     </div>
                 </div>
             </div>
@@ -175,7 +198,8 @@ function get_tool_status_class(tool) {
     return has_command ? 'tool-enabled' : 'tool-no-call-param';
 }
 
-// The settings rows of a tool: its command names, the notes and, for everything but scripts, the update section
+// The settings rows of a tool: its command names, the notes, the update section (not for scripts) and the
+// advanced settings
 function build_file_settings_html(tool, is_script_type) {
     const update_section_html = is_script_type ? '' : build_update_section_html(tool);
 
@@ -186,7 +210,8 @@ function build_file_settings_html(tool, is_script_type) {
                         </div>
 
                         ${build_notes_row_html(tool.notes || '')}
-                        ${update_section_html}`;
+                        ${update_section_html}
+                        ${build_advanced_section_html(tool)}`;
 }
 
 // The lines below the settings: real file name, size and date, archive file, a newer version and failing commands
@@ -198,7 +223,10 @@ function build_tool_info_html(tool, size_placement, date_placement) {
     if (tool.display_name)
         html = `${html}<div class="tool-meta real-name-meta">${is_bundle ? 'Folder' : 'File'}: ${escape_html(tool.filename)}</div>`;
 
-    if (tool.file_exists !== false && size_placement.details)
+    // A folder that is not registered yet has no size counted
+    const shows_size = !(tool.has_entry === false && is_bundle);
+
+    if (tool.file_exists !== false && size_placement.details && shows_size)
         html = `${html}<div class="tool-meta file-info-meta">Size: ${escape_html(tool.size)}</div>`;
 
     if (tool.file_exists !== false && date_placement.details)
@@ -234,6 +262,7 @@ function encode_original_entry(tool) {
         tags: tool.tags || [],
         commands: tool.commands || [],
         library_folder: tool.library_folder || '',
+        environment: tool.environment || '',
         update_provider: tool.update_provider || '',
         update_source: tool.update_source || '',
         update_asset: tool.update_asset || '',

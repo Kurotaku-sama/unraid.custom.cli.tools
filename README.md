@@ -6,7 +6,7 @@
 
 ---
 
-Custom CLI Tools brings Linux programs and scripts to the command line of your Unraid server. Upload a Linux program, an AppImage, a shell or Python script, or a program that comes as an archive with several files (e.g. ffmpeg or Java, they need their own libraries), and its commands work in every terminal and in your scripts. Unraid forgets anything you install by hand at the next reboot, these commands come back every time. No more installing a separate plugin for every small program, any of them can be added here and updated at any time. Python scripts need Python on the server, e.g. from the Python Toolkit plugin.
+Custom CLI Tools brings Linux programs and scripts to the command line of your Unraid server. Upload a Linux program, an AppImage, a shell or Python script, or a program that comes as an archive with several files (e.g. ffmpeg or Java, they need their own libraries), and its commands work in every terminal and in your scripts. Unraid forgets anything you install by hand at the next reboot, these commands come back every time. No more installing a separate plugin for every small program, any of them can be added here and updated at any time. Python scripts need Python on the server, e.g. from the [Python Toolkit](https://github.com/Kurotaku-sama/unraid.python.toolkit) plugin.
 
 The plugin also keeps your tools up to date with a click or on a schedule. Commands that are too long or hard to remember get a short name of your own as a Custom Command (basically an alias), e.g. `myserver` for `ssh root@192.168.1.10` or `find-bigfiles` for `find /mnt/user -type f -size +10G -mtime -30 -exec ls -lh {} +`.
 
@@ -99,10 +99,11 @@ The **Help/Manual** button explains every feature in great detail. It is very lo
 
 ## Features
 
-- **Programs as Commands**: Upload a program, AppImage or shell or Python script and it works as a terminal command, nothing to install or set up (Python scripts need Python, e.g. from the Python Toolkit plugin)
+- **Programs as Commands**: Upload a program, AppImage or shell or Python script and it works as a terminal command, nothing to install or set up (Python scripts need Python, e.g. from the [Python Toolkit](https://github.com/Kurotaku-sama/unraid.python.toolkit) plugin). Files and folders copied into the tool folder by hand are added with one click on Register
 - **Survives Reboots**: Every command is back after a restart, nothing to set up again
 - **Tool Bundles**: Programs that bring their own libraries along, like Java or ffmpeg, are added as a whole folder with all their commands
 - **Checks**: Files that cannot run on your server are flagged before they are added
+- **Environment Variables**: Optional per tool, e.g. to keep the settings and data of a program outside of RAM and safe from updates
 - **Updates**: With one click or on a schedule, from GitHub and similar sites or the program itself. A tool whose program is running right now is skipped by default, the next update tries again
 - **Update Scripts**: Optionally run your own script before and after the update of a tool, e.g. to stop and restart a service that uses it
 - **Custom Commands**: A short name for a long command or a small script, in bash or, with a shebang line, e.g. in Python
@@ -114,47 +115,86 @@ The **Help/Manual** button explains every feature in great detail. It is very lo
 
 ## Tool Examples
 
-A few tools from a real server, each set up a bit differently.
+A few tools from a real server, each set up a bit differently. Click one to see its settings.
 
-**A single program**<br>
+<details>
+<summary><strong>ctop</strong>: a single program</summary>
+<br>
 The display name is set to <code>ctop</code>, so the list does not show the version and architecture of the file name.
-
+<br><br>
 <img src="images/screenshots/tool_ctop.png" alt="The tool ctop opened in the tool list" width="320">
+</details>
 
-**Updates itself**<br>
+<details>
+<summary><strong>yt-dlp</strong>: updates itself</summary>
+<br>
 The update runs through its own <code>--update</code> parameter. <code>yt-dlp</code> and <code>ytdl</code> are extra names for the same file.
-
+<br><br>
 <img src="images/screenshots/tool_ytdlp.png" alt="The tool yt-dlp opened in the tool list" width="320">
+</details>
 
-**AppImage update**<br>
+<details>
+<summary><strong>MKVToolNix</strong>: AppImage update</summary>
+<br>
 Four tools in one AppImage, each its own command. Updates come from the update information inside the AppImage.
-
+<br><br>
 <img src="images/screenshots/tool_mkvtoolnix.png" alt="The tool MKVToolNix opened in the tool list" width="320">
+</details>
 
-**AppImage with GitHub updates**<br>
+<details>
+<summary><strong>ImageMagick</strong>: AppImage with GitHub updates</summary>
+<br>
 Six commands from one file. Updates come from the GitHub releases, the file pattern picks the right download.
-
+<br><br>
 <img src="images/screenshots/tool_imagemagick.png" alt="The tool ImageMagick opened in the tool list" width="320">
+</details>
 
-**Tool bundle with one command**<br>
+<details>
+<summary><strong>btop</strong>: tool bundle with one command</summary>
+<br>
 The archive was extracted into its own folder, its one command points to <code>bin/btop</code>. Updates come from a GitHub repository. btop is a single program, but it has no update parameter and its releases only come as archives. Adding the archive as a tool bundle is what makes these updates possible.
-
+<br><br>
 <img src="images/screenshots/tool_btop.png" alt="The tool btop opened in the tool list" width="320">
+</details>
 
-**Tool bundle with several commands**<br>
+<details>
+<summary><strong>ffmpeg</strong>: tool bundle with several commands</summary>
+<br>
 The archive was extracted into its own folder, the commands point to files in its <code>bin</code> folder. Updates come from a GitHub repository.
-
+<br><br>
 <img src="images/screenshots/tool_ffmpeg.png" alt="The tool ffmpeg opened in the tool list" width="320">
+</details>
 
-**Tool bundle with many commands**<br>
+<details>
+<summary><strong>Java</strong>: tool bundle with many commands</summary>
+<br>
 A whole Java runtime with five commands from its <code>bin</code> folder, updated from GitHub.
-
+<br><br>
 <img src="images/screenshots/tool_java.png" alt="The tool Java opened in the tool list" width="320">
+</details>
 
-**Tool bundle with update scripts**<br>
-7-Zip with three commands, <code>7z</code> is an extra name for <code>7zz</code>. Updates come from GitHub, the <code>#</code> in the file pattern stands for the version number. The opened Pre/Post Update Scripts section can run your own script before and after every update.
-
+<details>
+<summary><strong>7-Zip</strong>: tool bundle with update scripts</summary>
+<br>
+Three commands, <code>7z</code> is an extra name for <code>7zz</code>. Updates come from GitHub, the <code>#</code> in the file pattern stands for the version number. The opened Pre/Post Update Scripts section can run your own script before and after every update.
+<br><br>
 <img src="images/screenshots/tool_7zz.png" alt="The tool 7-Zip opened in the tool list with its update scripts section" width="320">
+</details>
+
+<details>
+<summary><strong>FileBot</strong>: tool bundle with environment variables</summary>
+<br>
+A portable tool bundle, Java comes from the Java tool bundle. Its start script keeps the license, settings, cache and history in a <code>data</code> folder inside its own folder, which an update of the tool bundle would replace. The environment variable <code>FILEBOT_OPTS</code> under <strong>Advanced</strong> moves all of it to <code>/mnt/cache/system/custom_cli_tools_FileBot</code>, next to the tool folder, where it survives every update. The <code>libmediainfo</code> that comes with FileBot needs libraries Unraid does not have, so <code>-Djna.library.path</code> points FileBot to a working copy in that folder. The copy was taken from the Python package <code>pymediainfo</code>, installed with the <a href="https://github.com/Kurotaku-sama/unraid.python.toolkit">Python Toolkit</a> plugin. The whole value under <strong>Environment Variables</strong>:
+
+<pre>FILEBOT_OPTS=-Dapplication.dir=/mnt/cache/system/custom_cli_tools_FileBot \
+    -Dapplication.cache=/mnt/cache/system/custom_cli_tools_FileBot/cache \
+    -Duser.home=/mnt/cache/system/custom_cli_tools_FileBot \
+    -Dnet.filebot.util.prefs.file=/mnt/cache/system/custom_cli_tools_FileBot/prefs.properties \
+    -Dnet.filebot.license=/mnt/cache/system/custom_cli_tools_FileBot/.license \
+    -Djna.library.path=/mnt/cache/system/custom_cli_tools_FileBot/lib</pre>
+
+<img src="images/screenshots/tool_filebot.png" alt="The tool FileBot opened in the tool list with its environment variables" width="320">
+</details>
 
 ---
 

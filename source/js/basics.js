@@ -229,7 +229,7 @@ function linkify(text) {
 }
 
 // Turns every command field of a list that has no editor yet into a CodeMirror editor with shell highlighting.
-// Used by the commands of the command list and the update scripts of the tool list.
+// Used by the commands of the command list, the update scripts and the environment variables of the tool list.
 // The textarea stays the field that holds the value: every edit is written back into it at once, so saving, the
 // check for unsaved edits and the restore after a list reload keep reading it like before.
 // Each edit also fires an input event on the textarea, so rows that depend on its content can follow.
@@ -247,14 +247,17 @@ function attach_command_editors(list_el) {
             viewportMargin: Infinity
         });
 
-        // The editor has no maxlength of its own, a change that would make the text longer than allowed is refused
+        // The editor has no maxlength of its own, a change that would make the text longer than the maxlength of
+        // its textarea is refused
+        const max_length = textarea.maxLength > 0 ? textarea.maxLength : command_max_length;
+
         editor.on('beforeChange', (cm, change) => {
             if (!change.update) return;
 
             const removed_length = cm.indexFromPos(change.to) - cm.indexFromPos(change.from);
             const inserted_length = change.text.join('\n').length;
 
-            if (cm.getValue().length - removed_length + inserted_length > command_max_length)
+            if (cm.getValue().length - removed_length + inserted_length > max_length)
                 change.cancel();
         });
 

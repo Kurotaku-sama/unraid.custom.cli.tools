@@ -86,6 +86,20 @@ function create_links_for_entry($path, $filename, $meta, $tool_data) {
     // Each command as name, program and the lines of its wrapper
     $commands = [];
 
+    // The environment variables of the tool come first in every wrapper, taken literally.
+    // A library folder set afterwards still comes first in LD_LIBRARY_PATH.
+    $environment = parse_environment($meta['settings']['environment'] ?? '');
+
+    if ($environment['error'] !== null)
+        return ["Invalid environment variables: {$environment['error']}"];
+
+    $environment_lines = [];
+
+    foreach ($environment['variables'] as [$name, $value]) {
+        $escaped_value = quote_shell_arg($value);
+        $environment_lines[] = "export {$name}={$escaped_value}";
+    }
+
     if (is_bundle_entry($meta)) {
         $library_folder = (string)($meta['settings']['library_folder'] ?? '');
 
@@ -110,7 +124,7 @@ function create_links_for_entry($path, $filename, $meta, $tool_data) {
             // A program is always started by its absolute path, many programs find their files relative to it
             $program = "{$source_root}/{$command['path']}";
             $exec_line = get_program_exec_line($program, $command['name']);
-            $lines = array_merge(['#!/bin/bash'], $library_lines, [$exec_line]);
+            $lines = array_merge(['#!/bin/bash'], $environment_lines, $library_lines, [$exec_line]);
             $commands[] = ['name' => $command['name'], 'program' => $program, 'lines' => $lines];
 
             // Archives made on other systems often lack the executable bit
@@ -128,15 +142,14 @@ function create_links_for_entry($path, $filename, $meta, $tool_data) {
             // Python is looked up when the command runs, it may be installed after the boot sync
             if ($script_type === 'python') {
                 $find_python = 'python_bin=$(command -v python3 || command -v python)';
-                $lines = [
-                    '#!/bin/sh',
+                $lines = array_merge(['#!/bin/sh'], $environment_lines, [
                     "{$find_python} || { echo \"python is not installed\" >&2; exit 127; }",
                     "exec \"\$python_bin\" {$escaped_source} \"\$@\""
-                ];
+                ]);
             } elseif ($script_type === 'shell')
-                $lines = ['#!/bin/sh', "exec sh {$escaped_source} \"\$@\""];
+                $lines = array_merge(['#!/bin/sh'], $environment_lines, ["exec sh {$escaped_source} \"\$@\""]);
             else
-                $lines = ['#!/bin/bash', get_program_exec_line($source_root, $name)];
+                $lines = array_merge(['#!/bin/bash'], $environment_lines, [get_program_exec_line($source_root, $name)]);
 
             $commands[] = ['name' => $name, 'program' => $source_root, 'lines' => $lines];
         }

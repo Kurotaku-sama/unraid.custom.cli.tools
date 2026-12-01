@@ -72,7 +72,7 @@ const help_blocks = [
                         <li>A file that already exists in a folder that is not reachable right now is refused, so no second copy is created elsewhere.</li>
                         <li>Uploading a file with the name of an existing tool <strong>replaces</strong> it, all of its settings stay.</li>
                         <li>Hidden files (names starting with a dot) cannot be uploaded.</li>
-                        <li>Files are best added only through the upload area, it checks them and finds the commands of a tool bundle. A single file can also be copied into a tool folder by hand (e.g. over the network share), then open it in the list and click <strong>Save</strong>. An archive or a folder copied by hand does not work.</li>
+                        <li>Files are best added through the upload area, it checks them right away. A file or a whole folder can also be copied into a tool folder by hand (e.g. over the network share), see <a class="help-link" data-help-link="register_copied">Copied by Hand</a>. An archive copied by hand is not extracted, upload it instead.</li>
                         <li>Uploading <strong>another version</strong> of an installed tool (e.g. <strong>ocrmypdf-17.12.1...AppImage</strong> while <strong>17.13.0</strong> is installed) asks first and shows whether it is newer or older. <strong>Replace</strong> swaps the old file for the new one and the tool keeps its settings. <strong>Add as New Tool</strong> keeps both.</li>
                         <li>Archives (.zip, .tar.gz, ...) are extracted as a whole folder, see <a class="help-link" data-help-link="tool_bundles">Tool Bundles</a>.</li>
                         <li>If a file does not look right for this server (e.g. a Windows program), it waits under <strong>Current Uploads / Pending Actions</strong> with a warning and the buttons <strong>Add anyway</strong> and <strong>Delete</strong>. It stays there until you choose, even after a page reload.</li>
@@ -90,6 +90,7 @@ const help_blocks = [
                         <li><strong>Enabled</strong>: <strong>No</strong> switches the commands of the tool off without removing it.</li>
                         <li><strong>Commands</strong>: the name you type in the terminal, see <a class="help-link" data-help-link="call_parameters">Command Names</a>.</li>
                         <li><strong>Updates</strong>: how the tool gets new versions, click it to open it, see <a class="help-link" data-help-link="tool_updates">Updates</a>.</li>
+                        <li><strong>Advanced</strong>: settings most tools do not need, the <a class="help-link" data-help-link="bundle_library">Library Folder</a> of a tool bundle and the <a class="help-link" data-help-link="tool_environment">Environment Variables</a>.</li>
                         <li><strong>Notes</strong>: your own notes, links in them can be clicked. The pencil switches to editing.</li>
                         <li><strong>Tags</strong>: groups your tools, see <a class="help-link" data-help-link="tags">Tags</a>.</li>
                         <li><strong>Update</strong>: only shown when the tool can be updated, see <a class="help-link" data-help-link="tool_updates">Updates</a>.</li>
@@ -114,6 +115,49 @@ const help_blocks = [
                 `
             },
             {
+                id: 'register_copied',
+                title: "Copied by Hand",
+                content: `
+                    <p>A file or a folder copied into a tool folder by hand (e.g. over the network share) shows in the list in <span class="tool-unregistered">purple</span>. It is not used yet, open it and click <strong>Register</strong>.</p>
+                    <ul>
+                        <li>A <strong>file</strong> becomes a tool like an upload, its file name without the extension is suggested as command.</li>
+                        <li>A <strong>folder</strong> becomes a tool bundle like an extracted archive: the usual programs are filled in as commands and checked, see <a class="help-link" data-help-link="tool_bundles">Tool Bundles</a>. An empty folder is not listed.</li>
+                        <li>If the name matches an installed tool without its version numbers (e.g. <strong>FileBot_5.4.0-portable</strong> next to <strong>FileBot_5.3.0-portable</strong>), <strong>Register</strong> asks whether it is a <strong>new version</strong> of it. The tool then moves to the new file or folder with all of its settings. <strong>Delete the old</strong> removes the old version, unticked it stays and shows up in purple.</li>
+                        <li>Until it is registered, a purple item only offers <strong>Register</strong> and <strong>Delete</strong>. Settings and tags come with the registration.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'tool_environment',
+                title: "Environment Variables (Advanced)",
+                content: `
+                    <p>Most tools do not need this. Under <strong>Advanced</strong> every tool can get <strong>Environment Variables</strong>, one <strong>NAME=value</strong> per line. Every command of the tool starts with them. The value is taken exactly as written, a <strong>$</strong> stays a <strong>$</strong>. A long value can go on over several lines: end a line with a space and <strong>\\</strong>, like in a shell. The lines are joined with one space.</p>
+                    <p>This is mostly useful to keep the settings and data of a program in a safe place:</p>
+                    <ul>
+                        <li><strong>Settings in the home folder</strong>: many programs keep their settings in <strong>/root/.config</strong>, e.g. <strong>btop</strong>. On Unraid <strong>/root</strong> lives in RAM, so these settings are gone after every reboot. <strong>XDG_CONFIG_HOME=/mnt/cache/system/custom_cli_tools_btop</strong> moves them to the cache, where they stay.</li>
+                        <li><strong>Data in the folder of the program</strong>: <strong>FileBot</strong> as a tool bundle writes its license, settings, cache and history into the <strong>data</strong> folder inside its own folder. Updating the tool bundle replaces that folder, so all of it would be gone. FileBot reads the variable <strong>FILEBOT_OPTS</strong>, which can point everything somewhere else. Each of the first five settings starting with <strong>-D</strong> moves one part of the data, its start script sets every part on its own, so all five are needed. The last line is for MediaInfo, see below:
+                            <ul>
+                                <li><pre>FILEBOT_OPTS=-Dapplication.dir=/mnt/cache/system/custom_cli_tools_FileBot \\
+    -Dapplication.cache=/mnt/cache/system/custom_cli_tools_FileBot/cache \\
+    -Duser.home=/mnt/cache/system/custom_cli_tools_FileBot \\
+    -Dnet.filebot.util.prefs.file=/mnt/cache/system/custom_cli_tools_FileBot/prefs.properties \\
+    -Dnet.filebot.license=/mnt/cache/system/custom_cli_tools_FileBot/.license \\
+    -Djna.library.path=/mnt/cache/system/custom_cli_tools_FileBot/lib</pre></li>
+                                <li>Then import the license once more with <strong>filebot --license /path/to/license.psm</strong>, it is now stored in <strong>/mnt/cache/system/custom_cli_tools_FileBot</strong> and survives every update.</li>
+                                <li><strong>FileBot needs MediaInfo</strong> for the resolution, codecs and audio tracks in file names (e.g. <strong>{vf} {vc} {ac}</strong>). The <strong>libmediainfo</strong> that comes with FileBot needs libraries Unraid does not have. The last line above points FileBot to a working copy instead. One way to get it is the <strong>Python Toolkit</strong> plugin: the Python package <strong>pymediainfo</strong> brings a complete <strong>libmediainfo</strong> along. Add <strong>pymediainfo</strong> to the package list of an instance and click <strong>Save &amp; Apply</strong>. The file <strong>libmediainfo.so.0</strong> of that package is then copied into the folder once:
+                                    <pre>mkdir -p /mnt/cache/system/custom_cli_tools_FileBot/lib
+cp "$(find /opt/python.toolkit -name libmediainfo.so.0 | head -n 1)" /mnt/cache/system/custom_cli_tools_FileBot/lib/libmediainfo.so
+ln -s libmediainfo.so /mnt/cache/system/custom_cli_tools_FileBot/lib/libzen.so</pre>
+                                    The copy works on its own, also without the package. <strong>filebot -script fn:sysinfo</strong> then shows <strong>MediaInfo</strong> with its version.</li>
+                            </ul>
+                        </li>
+                        <li>Which variable a program reads is in its documentation. Many follow <strong>XDG_CONFIG_HOME</strong> and <strong>XDG_DATA_HOME</strong>, some only <strong>HOME</strong>.</li>
+                        <li>Put such a folder next to the tool folder, e.g. <strong>/mnt/cache/system/custom_cli_tools_FileBot</strong> next to <strong>/mnt/cache/system/custom_cli_tools</strong>, not inside it. A folder inside the tool folder would show up in purple as a folder to register. Better avoid <strong>appdata</strong>: cleanup plugins list folders there that belong to no container as orphaned and offer to delete them.</li>
+                        <li><strong>Missing libraries</strong>: a program that needs libraries Unraid does not have and that it does not bring along can get them from a folder of your own, e.g. <strong>LD_LIBRARY_PATH=/mnt/cache/system/custom_cli_tools_libs</strong>. This also works for a tool that is a single file. A tool bundle with a <a class="help-link" data-help-link="bundle_library">Library Folder</a> keeps that folder first, the variable comes behind it.</li>
+                    </ul>
+                `
+            },
+            {
                 id: 'tool_status_colors',
                 title: "Status Colors",
                 content: `
@@ -122,7 +166,7 @@ const help_blocks = [
                         <li><strong class="tool-enabled">Green</strong>: ready, its commands work.</li>
                         <li><strong class="tool-no-call-param">Cyan</strong>: no command set yet, enter one under <strong>Commands</strong>.</li>
                         <li><strong class="tool-disabled">Orange</strong>: switched off (Enabled: No).</li>
-                        <li><strong class="tool-unregistered">Purple</strong>: a file you copied into the folder yourself. Save it once to use it.</li>
+                        <li><strong class="tool-unregistered">Purple</strong>: a file or folder you copied into the tool folder yourself. Open it and click <strong>Register</strong> to use it, see <a class="help-link" data-help-link="register_copied">Copied by Hand</a>.</li>
                         <li>A <span class="tool-enabled">green <i class="fa fa-arrow-circle-up"></i></span> behind the name: <strong>Check for Updates</strong> found a newer version, see <a class="help-link" data-help-link="update_all">Update All and Check for Updates</a>.</li>
                         <li><strong class="tool-error">Red</strong>: something is wrong. The details of the tool list every command that does not work and why, commands that work are not listed. For example:
                             <ul>
@@ -189,7 +233,7 @@ const help_blocks = [
                 id: 'bundle_library',
                 title: "Library Folder (Advanced)",
                 content: `
-                    <p>Leave the <strong>Library Folder</strong> at <strong>None</strong>, most tool bundles do not need it.</p>
+                    <p>Leave the <strong>Library Folder</strong> at <strong>None</strong>, most tool bundles do not need it. It is found under <strong>Advanced</strong> in the settings of the tool bundle.</p>
                     <ul>
                         <li>Some programs bring their own libraries (.so files) in a folder of their own, e.g. <strong>lib</strong>. If the server cannot find them, the check after saving warns about missing libraries.</li>
                         <li>If the tool bundle has such a folder, the warning suggests it. Choose it as <strong>Library Folder</strong> and click <strong>Save</strong>.</li>
@@ -206,6 +250,7 @@ const help_blocks = [
                         <li>The old folder is replaced, the tool keeps its commands, tags and notes and takes the new folder name.</li>
                         <li>Commands whose program no longer exists in the new version are removed and listed.</li>
                         <li>If the name of the archive changed too much to be recognized, use <strong>Update Another Tool...</strong>, the most similar tools are listed first.</li>
+                        <li>A new version can also be copied into the tool folder by hand as a folder, then click <strong>Register</strong> and choose it as new version, see <a class="help-link" data-help-link="register_copied">Copied by Hand</a>.</li>
                         <li>New versions can also be loaded automatically from GitHub and similar sites, see <a class="help-link" data-help-link="update_releases">Updating from GitHub, GitLab, Forgejo or Gitea</a>.</li>
                     </ul>
                 `

@@ -2,6 +2,7 @@
 // AppImage updates through the update information inside the file (zsync or GitHub releases)
 
 require_once __DIR__ . '/helper_basics.php';
+require_once __DIR__ . '/helper_links.php';
 require_once __DIR__ . '/helper_updates.php';
 require_once __DIR__ . '/helper_settings.php';
 
@@ -237,6 +238,7 @@ function create_file_entry($path, $commands, $notes) {
             'display_name' => '',
             'enabled' => true,
             'commands' => $commands,
+            'environment' => '',
             'notes' => $notes,
             'update_provider' => '',
             'update_param' => ''
@@ -251,6 +253,28 @@ function create_file_entry($path, $commands, $notes) {
         $entry['settings']['update_provider'] = 'appimage';
 
     return $entry;
+}
+
+// The command a new tool gets: its file name without the extension, spaces become underscores and every character
+// that is not allowed in a /usr/bin name is dropped. Empty when that name would collide: a real system file (not one
+// of the plugin's own), a command in another shell folder, another enabled tool (e.g. "tool" and "tool.sh" added
+// back to back) or a custom command.
+function suggest_file_command_name($tool_data, $command_data, $target_path, $file_name) {
+    $suggested_call = str_replace(' ', '_', pathinfo($file_name, PATHINFO_FILENAME));
+    $suggested_call = (string)preg_replace('/[^\p{L}\p{M}\p{N}_-]/u', '', $suggested_call);
+    $link_path = "/usr/bin/{$suggested_call}";
+
+    $is_name_used = file_exists($link_path) || is_link($link_path);
+    $is_system_file = $is_name_used && !is_link_owned_by_plugin($link_path);
+    $is_taken = $is_system_file
+        || find_system_command_path($suggested_call) !== null
+        || find_tool_call_param_collision($suggested_call, $tool_data, $target_path, $file_name) !== null
+        || find_command_name_collision($suggested_call, $command_data, '') !== null;
+
+    if ($suggested_call === '' || $is_taken)
+        return '';
+
+    return $suggested_call;
 }
 
 // Returns the entry with the update information read from its file into its meta, the key goes when the file has

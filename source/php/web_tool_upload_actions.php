@@ -605,25 +605,8 @@ function finalize_uploaded_tool($temp_path, $file_name, $target_path, $note, &$s
         return null;
     }
 
-    // The suggested command name is the file name without extension, spaces become underscores and every
-    // character that is not allowed in a /usr/bin name is dropped
-    $suggested_call = str_replace(' ', '_', pathinfo($file_name, PATHINFO_FILENAME));
-    $suggested_call = (string)preg_replace('/[^\p{L}\p{M}\p{N}_-]/u', '', $suggested_call);
-    $link_path = "/usr/bin/{$suggested_call}";
-
-    // No suggestion that would collide: a real system file (not one of the plugin's own), a command in another
-    // shell folder, another enabled tool (e.g. "tool" and "tool.sh" uploaded back to back) or a custom command.
-    // Lock order is tools.json first, then commands.json.
-    $is_name_used = file_exists($link_path) || is_link($link_path);
-    $is_system_file = $is_name_used && !is_link_owned_by_plugin($link_path);
-    $is_taken = $is_system_file
-        || find_system_command_path($suggested_call) !== null
-        || find_tool_call_param_collision($suggested_call, $data, $target_path, $file_name) !== null
-        || find_command_name_collision($suggested_call, load_json(commands_file), '') !== null;
-
-    if ($suggested_call === '' || $is_taken)
-        $suggested_call = '';
-
+    // Lock order is tools.json first, then commands.json
+    $suggested_call = suggest_file_command_name($data, load_json(commands_file), $target_path, $file_name);
     $commands = $suggested_call !== '' ? [['name' => $suggested_call]] : [];
     $data[$target_path][$file_name] = create_file_entry($final_path, $commands, $note);
 

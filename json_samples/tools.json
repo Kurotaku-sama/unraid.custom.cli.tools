@@ -13,6 +13,7 @@
                         "name": "yt-dlp"
                     }
                 ],
+                "environment": "",
                 "notes": "Downloads videos, updates itself with --update.",
                 "update_provider": "command",
                 "update_param": "--update",
@@ -46,6 +47,7 @@
                         "name": "ocrmypdf"
                     }
                 ],
+                "environment": "",
                 "notes": "",
                 "update_provider": "appimage",
                 "update_param": "",
@@ -85,6 +87,7 @@
                         "name": "mogrify"
                     }
                 ],
+                "environment": "",
                 "notes": "",
                 "update_provider": "github",
                 "update_param": "",
@@ -118,6 +121,7 @@
                         "name": "speedtest"
                     }
                 ],
+                "environment": "",
                 "notes": "Only offered on the website of the maker, updated by hand.",
                 "update_provider": "",
                 "update_param": "",
@@ -150,6 +154,7 @@
                         "name": "backup"
                     }
                 ],
+                "environment": "",
                 "notes": "Own script, scripts are never updated.",
                 "update_provider": "",
                 "update_param": "",
@@ -180,6 +185,7 @@
                         "name": "ctop"
                     }
                 ],
+                "environment": "",
                 "notes": "Switched off, kept for later.",
                 "update_provider": "",
                 "update_param": "",
@@ -214,6 +220,7 @@
                     }
                 ],
                 "library_folder": "",
+                "environment": "XDG_CONFIG_HOME=/mnt/cache/system/custom_cli_tools_btop",
                 "notes": "",
                 "update_provider": "github",
                 "update_source": "https://github.com/aristocratos/btop",
@@ -258,6 +265,7 @@
                     }
                 ],
                 "library_folder": "",
+                "environment": "",
                 "notes": "ffplay is kept without a name for later.",
                 "update_provider": "github",
                 "update_source": "https://github.com/BtbN/FFmpeg-Builds",
@@ -295,6 +303,7 @@
                     }
                 ],
                 "library_folder": "",
+                "environment": "",
                 "notes": "No release files on GitHub, updated by uploading the new version.",
                 "update_provider": "",
                 "update_source": "",
@@ -331,6 +340,7 @@
                     }
                 ],
                 "library_folder": "",
+                "environment": "",
                 "notes": "Released on a self hosted Forgejo.",
                 "update_provider": "forgejo",
                 "update_source": "https://git.example.com/owner/own-tool",

@@ -3,7 +3,6 @@
 // Lock order is always tags.json first, then tools.json, then commands.json.
 
 require_once __DIR__ . '/helper_basics.php';
-require_once __DIR__ . '/helper_appimages.php';
 
 // Tools and custom commands have their own tags, each request names the section it works on
 $scope = get_post_text('scope');
@@ -225,9 +224,9 @@ function handle_assign_tags($scope) {
 
         $existing_entry = $data[$target_path][$filename] ?? null;
 
-        // An unregistered file can be tagged before it was ever saved, a made up name never
-        if ($existing_entry === null && !is_file("{$target_path}/{$filename}"))
-            send_json(['success' => false, 'conflict' => true, 'error' => 'This file no longer exists, please reload the page.']);
+        // Only registered tools get tags, a file or folder copied in by hand is registered with its Register button
+        if ($existing_entry === null)
+            send_json(['success' => false, 'conflict' => true, 'error' => 'This tool is not registered, please reload the page.']);
     } else {
         $command_id = get_post_text('command_id');
         $existing_entry = ctype_digit($command_id) ? ($data[$command_id] ?? null) : null;
@@ -248,20 +247,8 @@ function handle_assign_tags($scope) {
 
     if ($scope === 'commands')
         $data[$command_id]['tags'] = $valid_tag_ids;
-    else {
-        // A file registered by its first tag gets its entry like at an upload. When another enabled tool is already
-        // shown under its file name it starts disabled, two enabled tools never share a name.
-        if ($existing_entry === null) {
-            $new_entry = create_file_entry("{$target_path}/{$filename}", [], '');
-
-            if (find_shown_name_collision($filename, $data, $target_path, $filename) !== null)
-                $new_entry['settings']['enabled'] = false;
-
-            $data[$target_path][$filename] = $new_entry;
-        }
-
+    else
         $data[$target_path][$filename]['tags'] = $valid_tag_ids;
-    }
 
     if (!write_json($data_file, $data))
         send_error('Could not write the configuration, nothing was changed.');

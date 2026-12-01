@@ -277,47 +277,10 @@ function install_bundle_tree($target_dir, $name, $extracted, $meta_updates, $all
     @chmod($final_path, 0777);
     $removed_commands = [];
 
-    if ($existing_entry === null) {
-        // Lock order is tools.json first, then commands.json, every handler follows it
-        $scan = scan_bundle_tree($final_path);
-        $command_data = load_json(commands_file);
-        $suggested_commands = suggest_bundle_commands($scan['executables'], $data, $command_data, $target_dir, $name);
-
-        // The first release file pattern comes from the uploaded archive name: every version number becomes "#",
-        // the extension stays ("ffmpeg-n9.0-linux64-gpl-9.0.tar.xz" becomes "ffmpeg-n#-linux#-gpl-#.tar.xz").
-        // Updates then follow new versions while other variants never match. The extension is kept out of the
-        // replacement, ".tar.bz2" would turn into ".tar.bz#" otherwise.
-        $archive_file = (string)($meta_updates['archive_file'] ?? '');
-        $archive_base = get_archive_base_name($archive_file);
-        $base_pattern = get_version_signature($archive_base);
-        $original_extension = substr($archive_file, strlen($archive_base));
-        $asset_pattern = "{$base_pattern}{$original_extension}";
-
-        if (get_archive_extension($archive_file) === null || !is_valid_asset_pattern($asset_pattern))
-            $asset_pattern = '';
-
-        // Two enabled tools never share a shown name, a new bundle named like an enabled tool starts disabled
-        $is_name_free = find_shown_name_collision($name, $data, $target_dir, $name) === null;
-
-        // Entry keys are always written in this order. timestamp_added is set once at the first registration,
-        // the sort by date added relies on it. timestamp_updated stays null until the first update.
-        $meta = [
-            'type' => 'bundle',
-            'settings' => [
-                'display_name' => '',
-                'enabled' => $is_name_free,
-                'commands' => $suggested_commands,
-                'library_folder' => '',
-                'notes' => '',
-                'update_provider' => '',
-                'update_source' => '',
-                'update_asset' => $asset_pattern,
-                'update_prerelease' => false
-            ],
-            'tags' => [],
-            'meta' => array_merge(['timestamp_added' => time(), 'timestamp_updated' => null], $meta_updates)
-        ];
-    } else {
+    // Lock order is tools.json first, then commands.json, every handler follows it
+    if ($existing_entry === null)
+        $meta = build_new_bundle_entry($data, load_json(commands_file), $target_dir, $name, $meta_updates);
+    else {
         // The archive's own fields (file name, size, marker) and the time of the update change, every setting stays
         $meta = $existing_entry;
         $meta['meta'] = array_merge($existing_entry['meta'] ?? [], $meta_updates);
@@ -393,6 +356,50 @@ function install_bundle_tree($target_dir, $name, $extracted, $meta_updates, $all
         'removed_commands' => $removed_commands,
         'sync_errors' => $sync_errors,
         'warnings' => check_bundle_commands($final_path, get_tool_commands($meta), $library_folder)
+    ];
+}
+
+// The entry of a new tool bundle in the folder $target_dir/$name, written by an extracted archive and by the
+// registration of a folder copied in by hand. $meta_updates are the folder's own fields (archive_file, folder_size,
+// release_marker). The caller holds the lock of tools.json.
+function build_new_bundle_entry($data, $command_data, $target_dir, $name, $meta_updates) {
+    $scan = scan_bundle_tree("{$target_dir}/{$name}");
+    $suggested_commands = suggest_bundle_commands($scan['executables'], $data, $command_data, $target_dir, $name);
+
+    // The first release file pattern comes from the uploaded archive name: every version number becomes "#",
+    // the extension stays ("ffmpeg-n9.0-linux64-gpl-9.0.tar.xz" becomes "ffmpeg-n#-linux#-gpl-#.tar.xz").
+    // Updates then follow new versions while other variants never match. The extension is kept out of the
+    // replacement, ".tar.bz2" would turn into ".tar.bz#" otherwise. A folder without archive gets no pattern.
+    $archive_file = (string)($meta_updates['archive_file'] ?? '');
+    $archive_base = get_archive_base_name($archive_file);
+    $base_pattern = get_version_signature($archive_base);
+    $original_extension = substr($archive_file, strlen($archive_base));
+    $asset_pattern = "{$base_pattern}{$original_extension}";
+
+    if (get_archive_extension($archive_file) === null || !is_valid_asset_pattern($asset_pattern))
+        $asset_pattern = '';
+
+    // Two enabled tools never share a shown name, a new bundle named like an enabled tool starts disabled
+    $is_name_free = find_shown_name_collision($name, $data, $target_dir, $name) === null;
+
+    // Entry keys are always written in this order. timestamp_added is set once at the first registration,
+    // the sort by date added relies on it. timestamp_updated stays null until the first update.
+    return [
+        'type' => 'bundle',
+        'settings' => [
+            'display_name' => '',
+            'enabled' => $is_name_free,
+            'commands' => $suggested_commands,
+            'library_folder' => '',
+            'environment' => '',
+            'notes' => '',
+            'update_provider' => '',
+            'update_source' => '',
+            'update_asset' => $asset_pattern,
+            'update_prerelease' => false
+        ],
+        'tags' => [],
+        'meta' => array_merge(['timestamp_added' => time(), 'timestamp_updated' => null], $meta_updates)
     ];
 }
 

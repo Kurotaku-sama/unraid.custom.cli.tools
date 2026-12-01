@@ -50,6 +50,7 @@ const is_dark_theme = <?=json_encode(!in_array($display["theme"], ['white', 'azu
 <script src="<?=autov("/plugins/$plugin/js/tool_backup.js")?>"></script>
 <script src="<?=autov("/plugins/$plugin/js/tool_commands.js")?>"></script>
 <script src="<?=autov("/plugins/$plugin/js/tool_list.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_register.js")?>"></script>
 <script src="<?=autov("/plugins/$plugin/js/tool_updates.js")?>"></script>
 <script src="<?=autov("/plugins/$plugin/js/tool_upload.js")?>"></script>
 <script src="<?=autov("/plugins/$plugin/js/tool_upload_decisions.js")?>"></script>

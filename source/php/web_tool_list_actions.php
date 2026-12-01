@@ -1,6 +1,6 @@
 <?
-// Endpoint of js/tool_list.js: lists every tool of the configured folders, saves, deletes and updates one,
-// and tells the step of a running update
+// Endpoint of js/tool_list.js and js/tool_register.js: lists every tool of the configured folders, saves, deletes and
+// updates one, and registers a file or folder copied into a tool folder by hand
 
 require_once __DIR__ . '/helper_basics.php';
 require_once __DIR__ . '/helper_links.php';
@@ -22,6 +22,12 @@ switch (get_post_text('action', 'get_tool_list')) {
 
     case 'update_single':
         send_json(handle_update_single());
+
+    case 'get_register_options':
+        send_json(handle_get_register_options());
+
+    case 'register_tool':
+        send_json(handle_register_tool());
 
     default:
         send_error('Unknown action.');
@@ -52,14 +58,25 @@ function handle_get_tool_list() {
             if (!is_safe_filename($file) || strpos($file, '.ub_part_') === 0 || $is_hidden_unregistered)
                 continue;
 
-            // A folder only shows as a tool bundle, a missing one is listed by the second pass
+            // A registered tool bundle whose folder is missing is listed by the second pass
             if ($is_bundle && !entry_source_exists($dir, $file, $meta))
                 continue;
 
-            if (!$is_bundle && !is_file($full_path))
+            // A folder without an entry was copied in by hand. It shows once it holds anything, a link is never one.
+            $is_unregistered_folder = $meta === null && is_dir($full_path) && !is_link($full_path);
+
+            if ($is_unregistered_folder && count(list_directory_entries($full_path)) === 0)
+                continue;
+
+            if (!$is_bundle && !$is_unregistered_folder && !is_file($full_path))
                 continue;
 
             $size_bytes = $is_bundle ? (int)($meta['meta']['folder_size'] ?? 0) : (@filesize($full_path) ?: 0);
+
+            // The size of an unregistered folder is only counted once it is registered
+            if ($is_unregistered_folder)
+                $size_bytes = 0;
+
             $mtime = @filemtime($full_path) ?: 0;
 
             $row = [
@@ -90,7 +107,13 @@ function handle_get_tool_list() {
                 $row['folders'] = $scan['folders'];
             }
 
-            $all_tools[] = array_merge($row, get_entry_list_fields($meta ?? []));
+            $row = array_merge($row, get_entry_list_fields($meta ?? []));
+
+            // Without an entry a folder still is a tool bundle to be
+            if ($is_unregistered_folder)
+                $row['type'] = 'bundle';
+
+            $all_tools[] = $row;
         }
     }
 
@@ -161,6 +184,7 @@ function get_entry_list_fields($meta) {
         'enabled' => is_entry_enabled($settings),
         'commands' => get_tool_commands($meta),
         'library_folder' => (string)($settings['library_folder'] ?? ''),
+        'environment' => (string)($settings['environment'] ?? ''),
         'notes' => (string)($settings['notes'] ?? ''),
         'update_provider' => (string)($settings['update_provider'] ?? ''),
         'update_param' => (string)($settings['update_param'] ?? ''),
@@ -203,6 +227,12 @@ function handle_save_tool_data() {
     if ($display_name_error !== null)
         send_error($display_name_error);
 
+    // Every line is checked, the whole save stops at the first one that is no NAME=value
+    $environment = parse_environment(trim((string)($settings['environment'] ?? '')));
+
+    if ($environment['error'] !== null)
+        send_error($environment['error']);
+
     // The update scripts are checked before any lock is taken, bash takes a moment.
     // An error stops the whole save. The typed text stays in its field to be fixed, the stored settings stay.
     $script_labels = ['pre_update_script' => 'pre update script', 'post_update_script' => 'post update script'];
@@ -229,9 +259,9 @@ function handle_save_tool_data() {
 
     $existing_entry = $tool_data[$target_path][$file_name] ?? null;
 
-    // Only files on disk or with an entry can be saved, never a made up name
-    if ($existing_entry === null && !is_file("{$target_path}/{$file_name}"))
-        send_json(['success' => false, 'conflict' => true, 'error' => 'This file no longer exists, please reload the page.']);
+    // Only registered tools are saved, a file or folder copied in by hand is registered with its Register button
+    if ($existing_entry === null)
+        send_json(['success' => false, 'conflict' => true, 'error' => 'This tool is not registered, please reload the page.']);
 
     // The browser sends the entry as it knew it, any difference means another tab changed it
     $original_has_entry = filter_var($original_entry['has_entry'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -265,7 +295,13 @@ function handle_save_tool_data() {
     $command_data = load_json(commands_file);
 
     // Everything both save steps need, the posted values next to the stored data
-    $form = ['settings' => $settings, 'notes' => $notes, 'display_name' => $display_name, 'problems' => $problems];
+    $form = [
+        'settings' => $settings,
+        'notes' => $notes,
+        'display_name' => $display_name,
+        'environment' => $environment['text'],
+        'problems' => $problems
+    ];
 
     if (is_bundle_entry($existing_entry))
         return save_tool_bundle($handle, $tool_data, $command_data, $target_path, $file_name, $form);
@@ -283,6 +319,7 @@ function get_entry_snapshot($entry) {
         'enabled' => is_entry_enabled($settings),
         'commands' => get_tool_commands($entry),
         'library_folder' => (string)($settings['library_folder'] ?? ''),
+        'environment' => (string)($settings['environment'] ?? ''),
         'notes' => (string)($settings['notes'] ?? ''),
         'update_provider' => (string)($settings['update_provider'] ?? ''),
         'update_param' => trim((string)($settings['update_param'] ?? '')),
@@ -323,6 +360,7 @@ function save_tool_bundle($handle, $tool_data, $command_data, $target_path, $fol
             'enabled' => $saved_settings['enabled'],
             'commands' => json_encode($saved_settings['commands'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             'library_folder' => $saved_settings['library_folder'],
+            'environment' => $saved_settings['environment'],
             'notes' => $saved_settings['notes'],
             'update_provider' => $saved_settings['update_provider'],
             'update_source' => $saved_settings['update_source'],
@@ -449,6 +487,7 @@ function build_bundle_entry($tool_data, $command_data, $target_path, $folder_nam
             'enabled' => $is_enabled,
             'commands' => $commands,
             'library_folder' => $library_folder,
+            'environment' => $form['environment'],
             'notes' => $form['notes'],
             'update_provider' => $updates['update_provider'],
             'update_source' => $updates['update_source'],
@@ -517,7 +556,7 @@ function save_file_tool($handle, $tool_data, $command_data, $target_path, $file_
         $update_param = trim($existing_entry['settings']['update_param'] ?? '');
     }
 
-    // Entry keys are always written in this order. timestamp_added is set once at the first registration.
+    // Entry keys are always written in this order.
     // The meta (update information, release marker) stays, the update information is read again below.
     $saved_entry = [
         'type' => 'file',
@@ -525,6 +564,7 @@ function save_file_tool($handle, $tool_data, $command_data, $target_path, $file_
             'display_name' => $display_name,
             'enabled' => $is_enabled,
             'commands' => $commands,
+            'environment' => $form['environment'],
             'notes' => $notes,
             'update_provider' => $updates['update_provider'],
             'update_param' => $update_param,
@@ -540,19 +580,12 @@ function save_file_tool($handle, $tool_data, $command_data, $target_path, $file_
             'update_script_timeout' => $updates['update_script_timeout']
         ],
         'tags' => $existing_entry['tags'] ?? [],
-        'meta' => $existing_entry['meta'] ?? ['timestamp_added' => time(), 'timestamp_updated' => null]
+        'meta' => $existing_entry['meta'] ?? []
     ];
 
     // The update information is read from the file again on every save, so a file replaced by hand is never
-    // out of date and a first registration picks it up as well
+    // out of date
     $saved_entry = with_update_info($saved_entry, "{$target_path}/{$file_name}");
-
-    // The first registration of an AppImage with its own update information starts with AppImage Update.
-    // Its row offered no such option yet, the update information was only read just now.
-    $has_update_info = isset($saved_entry['meta']['update_info']);
-
-    if ($existing_entry === null && $saved_entry['settings']['update_provider'] === '' && $has_update_info)
-        $saved_entry['settings']['update_provider'] = 'appimage';
 
     $tool_data[$target_path][$file_name] = $saved_entry;
 
@@ -582,6 +615,7 @@ function save_file_tool($handle, $tool_data, $command_data, $target_path, $file_
             'post_update_script' => $updates['post_update_script'],
             'post_update_condition' => $updates['post_update_condition'],
             'update_script_timeout' => (string)$updates['update_script_timeout'],
+            'environment' => $form['environment'],
             'notes' => $notes
         ],
         'rejected_names' => $name_check['rejected'],
@@ -720,12 +754,15 @@ function handle_delete_tool() {
     if (!array_key_exists($target_path, $tool_data))
         send_json(['success' => false, 'conflict' => true, 'error' => 'This folder was removed by another session, please reload the page.']);
 
-    // Files without an entry can be deleted as well, so a tool only counts as removed when neither is left
-    if (!isset($tool_data[$target_path][$file_name]) && !is_file($full_path))
+    // Files and folders without an entry can be deleted as well, so a tool only counts as removed when neither is left
+    $has_entry = isset($tool_data[$target_path][$file_name]);
+    $is_unregistered_folder = !$has_entry && is_dir($full_path) && !is_link($full_path);
+
+    if (!$has_entry && !$is_unregistered_folder && !is_file($full_path))
         send_json(['success' => false, 'conflict' => true, 'error' => 'This tool was already removed, please reload the page.']);
 
     // A bundle folder goes with everything inside, a link in its place is removed and never followed
-    $is_bundle = is_bundle_entry($tool_data[$target_path][$file_name] ?? null);
+    $is_bundle = $is_unregistered_folder || is_bundle_entry($tool_data[$target_path][$file_name] ?? null);
 
     if ($is_bundle && (file_exists($full_path) || is_link($full_path)) && !remove_tree($full_path))
         send_error('Could not delete the whole folder, check file permissions.');
@@ -780,4 +817,211 @@ function handle_update_single() {
         'command' => $result['command'],
         'exit_code' => $result['exit_code']
     ];
+}
+
+// Tells how a file or folder copied in by hand can be registered: whether it is a folder and which registered tools
+// it could be another version of, compared by their names without version numbers
+function handle_get_register_options() {
+    $file_name = basename(get_post_text('file_name'));
+    $target_path = rtrim(get_post_text('target_path'), '/');
+    $tool_data = load_json(tools_file);
+    $is_folder = stop_on_register_source_error($tool_data, $target_path, $file_name);
+
+    // A folder is matched against the tool bundles, a file against the tools that are single files
+    $candidates = [];
+
+    if (!$is_folder)
+        $candidates = list_file_version_candidates($tool_data, $target_path, $file_name);
+    else
+        foreach (list_bundle_replace_candidates($tool_data, $target_path, $file_name) as $candidate)
+            if ($candidate['is_match'])
+                $candidates[] = $candidate;
+
+    return ['success' => true, 'is_folder' => $is_folder, 'candidates' => $candidates];
+}
+
+// Ends the request when the file or folder cannot be registered, returns whether it is a folder.
+// It must lie in a configured folder, have no entry yet and still be there. A link to a folder is never registered.
+function stop_on_register_source_error($tool_data, $target_path, $file_name) {
+    $full_path = "{$target_path}/{$file_name}";
+
+    if (!is_safe_filename($file_name) || strpos($file_name, '.') === 0)
+        send_error('Invalid file name.');
+
+    if (!array_key_exists($target_path, $tool_data))
+        send_json(['success' => false, 'conflict' => true, 'error' => 'This folder was removed by another session, please reload the page.']);
+
+    if (isset($tool_data[$target_path][$file_name]))
+        send_json(['success' => false, 'conflict' => true, 'error' => 'This tool is already registered, please reload the page.']);
+
+    $is_folder = is_dir($full_path) && !is_link($full_path);
+
+    if (!$is_folder && !is_file($full_path))
+        send_json(['success' => false, 'conflict' => true, 'error' => 'This file no longer exists, please reload the page.']);
+
+    return $is_folder;
+}
+
+// Registers a file or folder copied in by hand, like an upload or an extracted archive would.
+// With replace_name it becomes the new version of that registered tool instead: the entry with every setting moves
+// to it, delete_old removes the old file or folder afterwards.
+function handle_register_tool() {
+    $file_name = basename(get_post_text('file_name'));
+    $target_path = rtrim(get_post_text('target_path'), '/');
+    $replace_name = basename(get_post_text('replace_name'));
+
+    if ($replace_name !== '' && !is_safe_filename($replace_name))
+        send_error('Invalid name of the tool to replace.');
+
+    $tool_data = open_locked_json(tools_file, $handle);
+    if ($tool_data === null)
+        send_error('Could not open JSON file.');
+
+    $is_folder = stop_on_register_source_error($tool_data, $target_path, $file_name);
+    $full_path = "{$target_path}/{$file_name}";
+
+    if ($replace_name !== '')
+        return register_as_new_version($handle, $tool_data, $target_path, $file_name, $replace_name, $is_folder);
+
+    // Lock order is tools.json first, then commands.json
+    $command_data = load_json(commands_file);
+
+    if ($is_folder)
+        $entry = build_new_bundle_entry($tool_data, $command_data, $target_path, $file_name, [
+            'folder_size' => get_folder_size($full_path)
+        ]);
+    else {
+        $suggested_call = suggest_file_command_name($tool_data, $command_data, $target_path, $file_name);
+        $commands = $suggested_call !== '' ? [['name' => $suggested_call]] : [];
+        $entry = create_file_entry($full_path, $commands, '');
+
+        // Two enabled tools never share a shown name, a new file named like an enabled tool starts disabled
+        if (find_shown_name_collision($file_name, $tool_data, $target_path, $file_name) !== null)
+            $entry['settings']['enabled'] = false;
+    }
+
+    $tool_data[$target_path][$file_name] = $entry;
+
+    if (!write_json(tools_file, $tool_data))
+        send_error('Could not write the configuration, nothing was changed.');
+
+    $sync_errors = sync_entry_links($target_path, $file_name, $tool_data);
+    release_lock($handle);
+
+    // The checks start the system's loader for every program, so they run after the lock is released
+    $warnings = [];
+
+    if ($is_folder)
+        $warnings = check_bundle_commands($full_path, get_tool_commands($entry), '');
+
+    return ['success' => true, 'sync_errors' => $sync_errors, 'warnings' => $warnings];
+}
+
+// Moves the entry of a registered tool to a file or folder copied in by hand, its new version. Every setting stays.
+// A tool bundle loses the commands whose program is missing in the new folder. The caller holds the lock of tools.json.
+function register_as_new_version($handle, $tool_data, $target_path, $file_name, $replace_name, $is_folder) {
+    $old_entry = $tool_data[$target_path][$replace_name] ?? null;
+    $old_path = "{$target_path}/{$replace_name}";
+    $new_path = "{$target_path}/{$file_name}";
+
+    if ($old_entry === null)
+        send_json(['success' => false, 'conflict' => true, 'error' => "The tool '{$replace_name}' no longer exists, please reload the page."]);
+
+    if (is_bundle_entry($old_entry) !== $is_folder)
+        send_error('A folder can only replace a tool bundle, a file only a tool that is a single file.');
+
+    $entry = $old_entry;
+    $removed_commands = [];
+
+    // The marker of an installed release file no longer describes the new version, the next check looks at the
+    // files themselves. A folder copied in by hand comes from no archive.
+    unset($entry['meta']['release_marker']);
+
+    if ($is_folder) {
+        unset($entry['meta']['archive_file']);
+        $entry['meta']['folder_size'] = get_folder_size($new_path);
+        $kept_commands = [];
+
+        // A command set to Unset has no program to lose and stays for later
+        foreach (get_tool_commands($entry) as $command) {
+            if ($command['path'] === '' || is_file("{$new_path}/{$command['path']}"))
+                $kept_commands[] = $command;
+            elseif ($command['name'] !== '')
+                $removed_commands[] = "{$command['name']} ({$command['path']})";
+            else
+                $removed_commands[] = $command['path'];
+        }
+
+        $entry['settings']['commands'] = $kept_commands;
+    } else
+        $entry = with_update_info($entry, $new_path);
+
+    $entry['meta']['timestamp_updated'] = time();
+    unset($tool_data[$target_path][$replace_name]);
+    $tool_data[$target_path][$file_name] = $entry;
+
+    // The new name changes the shown name of a tool without display name, two enabled tools never share one
+    $problems = [];
+    $shown_name = get_tool_shown_name($file_name, $entry);
+    $collision = find_shown_name_collision($shown_name, $tool_data, $target_path, $file_name);
+
+    if (is_entry_enabled($entry['settings'] ?? []) && $collision !== null) {
+        $tool_data[$target_path][$file_name]['settings']['enabled'] = false;
+        $problems[] = "The tool was disabled, another enabled tool is already shown as '{$shown_name}'.";
+    }
+
+    if (!write_json(tools_file, $tool_data))
+        send_error('Could not write the configuration, nothing was changed.');
+
+    // The old commands go first, the new ones use the same names and would count as taken
+    remove_links_for_sources([$old_path]);
+    $sync_errors = sync_entry_links($target_path, $file_name, $tool_data);
+    release_lock($handle);
+
+    // A check result of the old version says nothing about the new one
+    clear_update_status($target_path, $replace_name);
+    clear_update_status($target_path, $file_name);
+
+    // The old version is no tool anymore. Kept, it shows as unregistered in the list.
+    if (get_post_text('delete_old') === 'true') {
+        if ($is_folder)
+            $is_removed = remove_tree($old_path);
+        else
+            $is_removed = !file_exists($old_path) || @unlink($old_path);
+
+        if (!$is_removed)
+            $problems[] = "The old version '{$replace_name}' could not be deleted, check file permissions.";
+    }
+
+    $warnings = [];
+
+    if ($is_folder) {
+        $library_folder = (string)($entry['settings']['library_folder'] ?? '');
+        $warnings = check_bundle_commands($new_path, get_tool_commands($entry), $library_folder);
+    }
+
+    return [
+        'success' => true,
+        'removed_commands' => $removed_commands,
+        'problems' => $problems,
+        'sync_errors' => $sync_errors,
+        'warnings' => $warnings
+    ];
+}
+
+// Adds up the size of every file in a folder in bytes. Links are counted as themselves and never followed.
+function get_folder_size($path) {
+    $size = 0;
+
+    try {
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file)
+            if (!$file->isLink())
+                $size += $file->getSize();
+    } catch (Exception $exception) {
+        // An unreadable folder has no size to tell
+    }
+
+    return $size;
 }

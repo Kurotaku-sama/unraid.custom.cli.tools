@@ -36,9 +36,10 @@ const emhttp_dir = '/usr/local/emhttp/plugins/' . plugin_name;
 // RAM folder for upload sessions, update locks, check results and import archives
 const temp_dir = '/tmp/' . plugin_name;
 
-// Longest accepted note and display name, in characters. The JS has the same limits.
+// Longest accepted note, display name and list of environment variables, in characters. The JS has the same limits.
 const max_notes_length = 2000;
 const max_display_name_length = 100;
+const max_environment_length = 4000;
 
 // ========================
 // Plugin files
@@ -302,6 +303,83 @@ function validate_display_name($display_name) {
     }
 
     return null;
+}
+
+// Reads the environment variables of a tool, one "NAME=value" per line. The value is taken literally, a $ in it
+// stays a $. A line that ends with a space and a \ goes on in the next line, the parts are joined with one space,
+// like in a shell. A value that ends with a \ right after a character keeps it. Empty lines are left out, space
+// around a line is removed.
+// Returns the variables as [name, value] pairs, the text as it is stored (a continued line indented by four spaces)
+// and the error (null when it is fine).
+function parse_environment($text) {
+    $result = ['variables' => [], 'text' => '', 'error' => null];
+
+    if (!is_string($text) || preg_match('//u', $text) !== 1)
+        return array_merge($result, ['error' => 'Invalid environment variables.']);
+
+    if (count_characters($text) > max_environment_length) {
+        $max_length = max_environment_length;
+        $error = "The environment variables are too long, {$max_length} characters are allowed.";
+        return array_merge($result, ['error' => $error]);
+    }
+
+    // The lines are joined into one per variable first, each as the list of its parts
+    $variable_lines = [];
+    $current_parts = null;
+
+    foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
+        $line = trim($line);
+        $continues = preg_match('/\s\\\\$/D', $line) === 1;
+
+        if ($continues)
+            $line = rtrim(substr($line, 0, -1));
+
+        // Empty lines between variables are left out. Like in a shell, an empty line also ends a continued variable.
+        if ($line !== '')
+            $current_parts[] = $line;
+
+        if (!$continues && $current_parts !== null) {
+            $variable_lines[] = $current_parts;
+            $current_parts = null;
+        }
+    }
+
+    if ($current_parts !== null)
+        return array_merge($result, ['error' => 'The last line ends with \\ but no line follows.']);
+
+    $stored_lines = [];
+    $seen_names = [];
+
+    foreach ($variable_lines as $parts) {
+        $line = implode(' ', $parts);
+
+        // The name ends at the first =, the value may hold more of them
+        $separator = strpos($line, '=');
+
+        if ($separator === false)
+            return array_merge($result, ['error' => "'{$line}' is no environment variable, write NAME=value."]);
+
+        $name = rtrim(substr($line, 0, $separator));
+        $value = ltrim(substr($line, $separator + 1));
+
+        // A shell variable name: letters, digits and _, never a digit first
+        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1)
+            return array_merge($result, ['error' => "'{$line}' is no environment variable, write NAME=value."]);
+
+        // Control characters would break the line of the wrapper, a tab is fine
+        if (preg_match('/[\x00-\x08\x0A-\x1F\x7F]/', $value) === 1)
+            return array_merge($result, ['error' => "The value of {$name} contains a control character."]);
+
+        if (isset($seen_names[$name]))
+            return array_merge($result, ['error' => "{$name} is set more than once."]);
+
+        $seen_names[$name] = true;
+        $result['variables'][] = [$name, $value];
+        $stored_lines[] = implode(" \\\n    ", $parts);
+    }
+
+    $result['text'] = implode("\n", $stored_lines);
+    return $result;
 }
 
 // ========================
