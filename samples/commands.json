@@ -1,0 +1,42 @@
+{
+    "1": {
+        "enabled": true,
+        "name": "myserver",
+        "command": "ssh root@192.168.1.10",
+        "notes": "",
+        "tags": [
+            "1"
+        ],
+        "timestamp_added": 1793001100
+    },
+    "2": {
+        "enabled": true,
+        "name": "find-big-files",
+        "command": "find /mnt/user -type f -size +10G",
+        "notes": "Add more find options behind it, e.g. find-big-files -name \"*.mkv\".",
+        "tags": [
+            "2"
+        ],
+        "timestamp_added": 1793001200
+    },
+    "3": {
+        "enabled": true,
+        "name": "restore-config",
+        "command": "cp \"/mnt/user/backups/app/$1.json\" /mnt/user/appdata/app/config/\necho \"Restored $1.json\"",
+        "notes": "Several lines work like a script, $1 is the first word typed after the alias.",
+        "tags": [
+            "3"
+        ],
+        "timestamp_added": 1793001300
+    },
+    "4": {
+        "enabled": false,
+        "name": "docker-clean",
+        "command": "docker system prune -f",
+        "notes": "",
+        "tags": [
+            "4"
+        ],
+        "timestamp_added": 1793001400
+    }
+}

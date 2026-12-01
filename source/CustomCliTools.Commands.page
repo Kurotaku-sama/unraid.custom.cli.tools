@@ -1,0 +1,53 @@
+Menu="CustomCliTools:2"
+Title="Custom Commands"
+Tag="terminal"
+---
+
+<div class="title"><span class="left"><i class="fa fa-terminal title"></i>Custom Commands</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('commands')"></i></span></div>
+
+<div class="panel-info-wrapper">
+    <input type="button" value="Help/Manual" onclick="open_help()">
+    <input type="button" value="About <?=plugin_title?>" onclick="about_plugin()" class="about-button">
+</div>
+
+<div class="tool-filter-control-panel">
+    <div class="tool-tags-area">
+        <div id="command-tags-list" class="tool-tags-list">
+            <div class="tool-tags-actions">
+                <span class="tool-tags-label">Tags:</span>
+                <button type="button" title="Create Tag" aria-label="Create Tag" onclick="open_create_tag_modal('commands')"><i class="fa fa-plus"></i></button>
+                <button type="button" title="Rename Tag" aria-label="Rename Tag" onclick="open_rename_tag_modal('commands')"><i class="fa fa-pencil"></i></button>
+                <button type="button" title="Delete Tag" aria-label="Delete Tag" onclick="open_delete_tag_modal('commands')"><i class="fa fa-trash"></i></button>
+            </div>
+        </div>
+        <div id="command-tags-toggle" class="tool-tags-toggle" role="button" tabindex="0" aria-expanded="false" title="Show all tags" style="display: none;"
+             onclick="toggle_tags_expanded('commands')"
+             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle_tags_expanded('commands'); }">
+            <i class="fa fa-caret-down"></i>
+        </div>
+    </div>
+
+    <div class="command-search-row">
+        <div class="search-wrapper tool-search-wrapper">
+            <b class="icon-u-search system search-icon"></b>
+            <input type="text" id="command-search-input" class="tool-search-input" placeholder="Search..." oninput="apply_combined_filters('commands')">
+        </div>
+
+        <input type="button" value="Add Command" class="command-add-button" onclick="add_command_draft()">
+    </div>
+</div>
+
+<div id="command-list" class="tool-list"></div>
+
+<!-- Same order as on the Tools tab, the tags of the commands are loaded before the list renders its tag pills -->
+<script>load_tag_list('commands').then(load_command_list);</script>
+
+<? if (($cfg_cct['show_legend'] ?? 'yes') === 'yes'): ?>
+<div class="tool-legend">
+    <div class="tool-legend-item"><span class="legend-swatch tool-enabled"></span>Enabled</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-disabled"></span>Disabled</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-unregistered"></span>New, not saved yet</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-error"></span>Enabled, but the command could not be created (name collision)</div>
+    <i class="fa fa-question-circle field-help-icon" title="Click for more in Help, section &quot;Status Colors&quot;." onclick="open_help('command_status_colors')"></i>
+</div>
+<? endif; ?>

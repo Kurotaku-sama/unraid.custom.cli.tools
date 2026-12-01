@@ -1,0 +1,144 @@
+Menu="CustomCliTools:1"
+Title="Tools"
+Tag="file-code-o"
+---
+
+<?
+
+$plugin = "custom.cli.tools";
+$cfg_cct = parse_plugin_cfg($plugin);
+
+$php_path = "/usr/local/emhttp/plugins/{$plugin}/php";
+require_once "{$php_path}/helper_basics.php";
+require_once "{$php_path}/helper_settings.php";
+
+// The configured directories are the top level keys of tools.json, the cfg file does not hold them
+$cfg_cct['tools_directories'] = get_configured_dirs(tools_file);
+
+// Uploads only go to folders whose disk is mounted right now, e.g. not to a share while the array is stopped
+$cfg_cct['reachable_directories'] = [];
+foreach ($cfg_cct['tools_directories'] as $tools_directory)
+    if (is_dir_reachable((string)$tools_directory))
+        $cfg_cct['reachable_directories'][] = (string)$tools_directory;
+?>
+
+<script>
+const plugin = "<?=$plugin?>";
+const plugin_name = "<?=plugin_title?>";
+const plugin_support_url = "";
+const plugin_github_url = "https://github.com/Kurotaku-sama/unraid.custom.cli.tools";
+const cfg_cct = <?=json_encode($cfg_cct)?>;
+
+// White and azure are the light themes of Unraid
+const is_dark_theme = <?=json_encode(!in_array($display["theme"], ['white', 'azure'], true))?>;
+</script>
+
+<script src="<?=autov("/plugins/$plugin/js/defaults/about.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/defaults/collapsible.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/defaults/helpers.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/defaults/swal.js")?>" type="module"></script>
+<script src="<?=autov("/plugins/$plugin/js/defaults/swal_help.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/basics.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/bundle_settings.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/command_list.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/folder_settings.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/help_content.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/orphaned_list.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/search_function.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/settings_page.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tag_dialogs.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_backup.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_commands.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_list.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_updates.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_upload.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/js/tool_upload_decisions.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/vendor/codemirror/js/codemirror.min.js")?>"></script>
+<script src="<?=autov("/plugins/$plugin/vendor/codemirror/js/shell.min.js")?>"></script>
+
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/defaults/unraid_overrides.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/defaults/about.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/defaults/collapsible.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/defaults/swal.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/defaults/swal_help.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/command_list.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/orphaned_list.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/page_settings.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/tool_list.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/styles/tool_upload.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/vendor/codemirror/css/codemirror.min.css")?>">
+<link type="text/css" rel="stylesheet" href="<?=autov("/plugins/$plugin/vendor/codemirror/css/dracula.min.css")?>">
+
+<div class="title"><span class="left"><i class="fa fa-file-code-o title"></i>Tools</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('uploading')"></i></span></div>
+
+<div class="panel-info-wrapper">
+    <input type="button" value="Help/Manual" onclick="open_help()">
+    <input type="button" value="About <?=plugin_title?>" onclick="about_plugin()" class="about-button">
+</div>
+
+
+<!-- Filled by update_upload_availability() when no tool folder is configured or none is reachable -->
+<div id="upload-warning" class="upload-warning" hidden>
+    <i class="fa fa-exclamation-triangle"></i>
+    <p id="upload-warning-text"></p>
+</div>
+<div id="upload-container">
+    <div id="drop-zone"
+            onclick="trigger_file_input()"
+            ondragover="handle_drag_over(event)"
+            ondragleave="handle_drag_leave(event)"
+            ondrop="handle_drop(event)">
+        <i class="fa fa-upload"></i>
+        <p>Drag and drop files here or click to browse</p>
+        <input type="file" id="file-input" class="hidden-file-input" multiple onchange="handle_file_select(event)">
+    </div>
+
+</div>
+<div class="title" id="current-upload-title"><span class="left"><i class="fa fa-upload title"></i>Current Uploads / Pending Actions</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('uploading')"></i></span></div>
+<div id="upload-list" class="upload-list"></div>
+<script>update_upload_availability(); load_pending_uploads();</script>
+
+
+<div class="title"><span class="left"><i class="fa fa-list title"></i>Tool List</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('tool_list')"></i></span></div>
+
+<div class="tool-filter-control-panel">
+    <div class="tool-tags-area">
+        <div id="tool-tags-list" class="tool-tags-list">
+            <div class="tool-tags-actions">
+                <span class="tool-tags-label">Tags:</span>
+                <button type="button" title="Create Tag" aria-label="Create Tag" onclick="open_create_tag_modal('tools')"><i class="fa fa-plus"></i></button>
+                <button type="button" title="Rename Tag" aria-label="Rename Tag" onclick="open_rename_tag_modal('tools')"><i class="fa fa-pencil"></i></button>
+                <button type="button" title="Delete Tag" aria-label="Delete Tag" onclick="open_delete_tag_modal('tools')"><i class="fa fa-trash"></i></button>
+            </div>
+        </div>
+        <div id="tool-tags-toggle" class="tool-tags-toggle" role="button" tabindex="0" aria-expanded="false" title="Show all tags" style="display: none;"
+             onclick="toggle_tags_expanded('tools')"
+             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle_tags_expanded('tools'); }">
+            <i class="fa fa-caret-down"></i>
+        </div>
+    </div>
+
+    <div class="search-wrapper tool-search-wrapper">
+        <b class="icon-u-search system search-icon"></b>
+        <input type="text" id="tool-search-input" class="tool-search-input" placeholder="Search..." oninput="apply_combined_filters('tools')">
+    </div>
+</div>
+
+<div id="tool-list" class="tool-list"></div>
+
+<!-- Tag list is loaded first and the tool list load is chained after it via .then(), so
+     the tag cache is already populated by the time the tool list renders its tag pills.
+     Both functions are async and normally resolve independently, this chain removes the
+     race where the tool list could win the network round trip and render with no tags yet -->
+<script>load_tag_list('tools').then(load_tool_list);</script>
+
+<? if (($cfg_cct['show_legend'] ?? 'yes') === 'yes'): ?>
+<div class="tool-legend">
+    <div class="tool-legend-item"><span class="legend-swatch tool-enabled"></span>Enabled</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-no-call-param"></span>Enabled, but no command set</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-disabled"></span>Disabled</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-unregistered"></span>Added manually in Folder (not registered yet)</div>
+    <div class="tool-legend-item"><span class="legend-swatch tool-error"></span>Error (file not found or a command does not work, the reason is shown in the tool)</div>
+    <i class="fa fa-question-circle field-help-icon" title="Click for more in Help, section &quot;Status Colors&quot;." onclick="open_help('tool_status_colors')"></i>
+</div>
+<? endif; ?>

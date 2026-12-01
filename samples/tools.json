@@ -1,0 +1,357 @@
+{
+    "/mnt/cache/system/custom_cli_tools": {
+        "yt-dlp_linux": {
+            "type": "file",
+            "settings": {
+                "display_name": "",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "yt-dlp_linux"
+                    },
+                    {
+                        "name": "yt-dlp"
+                    }
+                ],
+                "notes": "Downloads videos, updates itself with --update.",
+                "update_provider": "command",
+                "update_param": "--update",
+                "update_source": "",
+                "update_asset": "",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "2",
+                "4"
+            ],
+            "meta": {
+                "timestamp_added": 1793000100,
+                "timestamp_updated": null
+            }
+        },
+        "ocrmypdf-17.13.0-1-anylinux-x86_64.AppImage": {
+            "type": "file",
+            "settings": {
+                "display_name": "OCRmyPDF",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "ocrmypdf"
+                    }
+                ],
+                "notes": "",
+                "update_provider": "appimage",
+                "update_param": "",
+                "update_source": "",
+                "update_asset": "",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "3"
+            ],
+            "meta": {
+                "timestamp_added": 1793000200,
+                "timestamp_updated": null,
+                "update_info": "gh-releases-zsync|pkgforge-dev|OCRmyPDF-AppImage|latest|*x86_64.AppImage.zsync"
+            }
+        },
+        "ImageMagick-7.1.2-35-gcc-x86_64.AppImage": {
+            "type": "file",
+            "settings": {
+                "display_name": "ImageMagick",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "magick"
+                    },
+                    {
+                        "name": "identify"
+                    },
+                    {
+                        "name": "mogrify"
+                    }
+                ],
+                "notes": "",
+                "update_provider": "github",
+                "update_param": "",
+                "update_source": "https://github.com/ImageMagick/ImageMagick",
+                "update_asset": "ImageMagick-#-#-*x86_64.AppImage",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "5"
+            ],
+            "meta": {
+                "timestamp_added": 1793000300,
+                "timestamp_updated": null,
+                "release_marker": "sha256:8c29312571e4d5c9843de9f7a1a7a1f1fba889151940c0d5e53a04dbbb1205b3"
+            }
+        },
+        "speedtest": {
+            "type": "file",
+            "settings": {
+                "display_name": "",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "speedtest"
+                    }
+                ],
+                "notes": "Only offered on the website of the maker, updated by hand.",
+                "update_provider": "",
+                "update_param": "",
+                "update_source": "",
+                "update_asset": "",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "6"
+            ],
+            "meta": {
+                "timestamp_added": 1793000400,
+                "timestamp_updated": null
+            }
+        },
+        "backup.sh": {
+            "type": "file",
+            "settings": {
+                "display_name": "Backup",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "backup"
+                    }
+                ],
+                "notes": "Own script, scripts are never updated.",
+                "update_provider": "",
+                "update_param": "",
+                "update_source": "",
+                "update_asset": "",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [],
+            "meta": {
+                "timestamp_added": 1793000500,
+                "timestamp_updated": null
+            }
+        },
+        "ctop-0.7.7-linux-amd64": {
+            "type": "file",
+            "settings": {
+                "display_name": "ctop",
+                "enabled": false,
+                "commands": [
+                    {
+                        "name": "ctop"
+                    }
+                ],
+                "notes": "Switched off, kept for later.",
+                "update_provider": "",
+                "update_param": "",
+                "update_source": "",
+                "update_asset": "",
+                "update_prerelease": false,
+                "update_automatic": false,
+                "update_skip_running": false,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "6"
+            ],
+            "meta": {
+                "timestamp_added": 1793000600,
+                "timestamp_updated": null
+            }
+        },
+        "btop": {
+            "type": "bundle",
+            "settings": {
+                "display_name": "",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "btop",
+                        "path": "bin/btop"
+                    }
+                ],
+                "library_folder": "",
+                "notes": "",
+                "update_provider": "github",
+                "update_source": "https://github.com/aristocratos/btop",
+                "update_asset": "btop-x86_64-unknown-linux-musl.tar.gz",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": true,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "6"
+            ],
+            "meta": {
+                "timestamp_added": 1793000700,
+                "timestamp_updated": null,
+                "archive_file": "btop-x86_64-unknown-linux-musl.tar.gz",
+                "folder_size": 2558640,
+                "release_marker": "sha256:e7fcf220b1d437f0cf23445ad69a97f04765360dfa17ad6dfccb6887f854f588"
+            }
+        },
+        "ffmpeg-n9.0-latest-linux64-gpl-9.0": {
+            "type": "bundle",
+            "settings": {
+                "display_name": "FFmpeg",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "ffmpeg",
+                        "path": "bin/ffmpeg"
+                    },
+                    {
+                        "name": "ffprobe",
+                        "path": "bin/ffprobe"
+                    },
+                    {
+                        "name": "",
+                        "path": "bin/ffplay"
+                    }
+                ],
+                "library_folder": "",
+                "notes": "ffplay is kept without a name for later.",
+                "update_provider": "github",
+                "update_source": "https://github.com/BtbN/FFmpeg-Builds",
+                "update_asset": "ffmpeg-n#-latest-linux64-gpl-#.tar.xz",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": true,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "1",
+                "2"
+            ],
+            "meta": {
+                "timestamp_added": 1793000800,
+                "timestamp_updated": null,
+                "archive_file": "ffmpeg-n9.0-latest-linux64-gpl-9.0.tar.xz",
+                "folder_size": 540220445,
+                "release_marker": "sha256:6862fa01d6f0bc4c9601c1a0a9d170cb49cf255b25bfc66a02f958fa47be43a2"
+            }
+        },
+        "Image-ExifTool-13.63": {
+            "type": "bundle",
+            "settings": {
+                "display_name": "ExifTool",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "exiftool",
+                        "path": "exiftool"
+                    }
+                ],
+                "library_folder": "",
+                "notes": "No release files on GitHub, updated by uploading the new version.",
+                "update_provider": "",
+                "update_source": "",
+                "update_asset": "Image-ExifTool-#.tar.gz",
+                "update_prerelease": false,
+                "update_automatic": true,
+                "update_skip_running": true,
+                "pre_update_script": "",
+                "pre_update_failure": "cancel",
+                "post_update_script": "",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [
+                "5"
+            ],
+            "meta": {
+                "timestamp_added": 1793000900,
+                "timestamp_updated": null,
+                "archive_file": "Image-ExifTool-13.63.tar.gz",
+                "folder_size": 32865397,
+                "release_marker": "sha256:0747314e16d27a5ae07a3326e52544a2f5871891995fecb4492929c32ed2166d"
+            }
+        },
+        "tool-on-own-server": {
+            "type": "bundle",
+            "settings": {
+                "display_name": "Own Tool",
+                "enabled": true,
+                "commands": [
+                    {
+                        "name": "own-tool",
+                        "path": "bin/own-tool"
+                    }
+                ],
+                "library_folder": "",
+                "notes": "Released on a self hosted Forgejo.",
+                "update_provider": "forgejo",
+                "update_source": "https://git.example.com/owner/own-tool",
+                "update_asset": "own-tool-#-linux-x86_64.tar.gz",
+                "update_prerelease": false,
+                "update_automatic": false,
+                "update_skip_running": true,
+                "pre_update_script": "/etc/rc.d/rc.myservice stop",
+                "pre_update_failure": "cancel",
+                "post_update_script": "/etc/rc.d/rc.myservice start",
+                "post_update_condition": "always",
+                "update_script_timeout": 5
+            },
+            "tags": [],
+            "meta": {
+                "timestamp_added": 1793001000,
+                "timestamp_updated": null,
+                "archive_file": "own-tool-1.4.0-linux-x86_64.tar.gz",
+                "folder_size": 1048576,
+                "release_marker": "id:123456:2026-11-01T10:00:00Z"
+            }
+        }
+    }
+}

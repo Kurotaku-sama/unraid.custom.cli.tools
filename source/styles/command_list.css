@@ -1,0 +1,45 @@
+/* ========================
+   Custom Commands
+   ======================== */
+
+/* Search field and the "Add Command" button right next to it, together they take the place of the search field below the tags */
+.command-search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.command-add-button {}
+
+/* Multi line field of a custom command or an update script. A script keeps its indentation, long lines scroll
+   instead of wrapping. The editor replaces it as soon as the list is drawn, these rules only apply until then */
+.command-textarea {
+    min-height: 40px;
+    font-family: monospace;
+    white-space: pre;
+    overflow-x: auto;
+    tab-size: 4;
+    resize: vertical;
+}
+
+/* Editor of a command or an update script, as high as its content (at least one line) instead of CodeMirror's 300px.
+   div raises the weight above the theme's border: none, which loads later. */
+.tool-details div.CodeMirror {
+    height: auto;
+    min-height: 30px;
+    border: 1px solid var(--input-border-color);
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+/* The first line of the executed command, right of the alias in the header. Unlike the size and date of a tool it
+   can be long, so it shrinks and is cut with an ellipsis instead of pushing the alias out. */
+.tool-meta.command-preview-meta {
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: monospace;
+}

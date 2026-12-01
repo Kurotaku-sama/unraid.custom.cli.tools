@@ -1,0 +1,598 @@
+/* ========================
+   Search / Tag Filter Bar
+   ======================== */
+/* The tag bar comes first, the search field sits below it */
+.tool-filter-control-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Holds the tag pills of the filter bar and the arrow that opens or closes them, as wide as the panel. Its padding
+   takes in the negative margin of the tag bar, otherwise the bar would stick out of the panel and make the page scroll */
+.tool-tags-area {
+    align-self: stretch;
+    padding: 6px 6px 0;
+}
+
+/* List of the oval tag pills, shared between the top filter bar and a single tool's own tag list */
+.tool-tags-list,
+.in-tool-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* The oval tag itself (pill) */
+.tool-tag {
+    padding: 4px 14px;
+    background-color: var(--mild-background-color);
+    color: var(--ui-secondary);
+    border: 1px solid var(--input-border-color);
+    border-radius: 50px; /* Makes it perfectly oval */
+    font-size: 12px;
+    user-select: none;
+    transition: all 0.15s ease-in-out;
+}
+
+/* Only the pills of the filter bar are clickable, the tags shown inside an item are plain labels */
+.tool-filter-control-panel .tool-tag {
+    cursor: pointer;
+}
+
+/* Hover effect for inactive tags */
+.tool-filter-control-panel .tool-tag:hover {
+    filter: brightness(1.5); /* 1.5 equals 150% brightness */
+}
+
+/* Active/selected state (Unraid orange as the accent color) */
+.tool-tag.active {
+    background-color: #e25e02;
+    color: var(--white);
+    border-color: #ff6b03;
+    font-weight: bold;
+    box-shadow: 0 0 6px rgba(226, 94, 2, 0.4);
+}
+
+.tag-count {}
+
+/* The triangle below the tags, it turns upside down while the bar is open */
+.tool-tags-toggle {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+    color: var(--ui-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.tool-tags-toggle:hover {
+    filter: brightness(1.5);
+}
+
+.tool-tags-toggle i {
+    font-size: 18px;
+    transition: transform 0.3s ease-in-out;
+}
+
+.tool-tags-toggle[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+/* "Tags:" label with the Create / Rename / Delete icon buttons, the first entry of the tag bar so the pills wrap below it */
+.tool-tags-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tool-tags-label {
+    font-weight: bold;
+    margin-right: 4px;
+}
+
+/* Square icon buttons as high as a tag pill, Unraid's own button padding and margin would make them much taller */
+/* The icon buttons sit closer together, the container sets their gap */
+.tool-tags-actions button {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    width: 28px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.tool-search-wrapper {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.tool-search-input {}
+
+/* ========================
+   Tool List Container
+   ======================== */
+/* As many columns as fit, 420px wide at least, which gives 4 on Full HD. min() lets a single column shrink on
+   narrow phones. auto-fill keeps empty columns, so the masonry layout in basics.js can count them. */
+.tool-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+    gap: 10px;
+}
+
+/* One column of the masonry layout, an opened item only pushes down the items below it */
+.list-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* An item slides to its new place when the columns are filled again */
+.list-column > .tool-item {
+    align-self: stretch;
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Puts an item back at its old place without a transition, the slide starts from there */
+.list-column > .tool-item.no-slide {
+    transition: none;
+}
+
+.no-tools {
+    grid-column: 1 / -1;
+    padding: 15px;
+    text-align: center;
+    color: var(--ui-secondary);
+}
+
+/* ========================
+   Tool Item / Header
+   ======================== */
+.tool-item {
+    background: var(--mild-background-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 3px;
+    align-self: start;
+    min-width: 0; /* Lets the grid cell shrink to its track width instead of growing to fit long unbreakable content, which caused horizontal overflow on narrow/mobile layouts */
+    overflow: hidden;
+}
+
+.tool-header {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.06); /* Subtle veil darkens relative to the card's own background, stays greyish on every theme instead of a fixed hex value */
+}
+
+/* Marks a tool the last update check found a newer version for, behind its name and in its details.
+   The details line also carries .tool-meta, which sets its own color further down, so both classes are named. */
+.update-available-icon,
+.tool-meta.update-available-meta {
+    color: #4caf50;
+}
+
+/* Marks a tool bundle in front of its name */
+.bundle-icon {
+    color: var(--ui-secondary);
+}
+
+.tool-name {
+    font-weight: bold;
+    flex-grow: 1;
+    min-width: 0; /* Required alongside overflow/text-overflow below, otherwise a long filename still forces the flex item wider than available space */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tool-meta {
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0; /* Keeps the size/date text fully intact and readable, all the shrinking happens on tool-name's filename instead */
+    color: var(--ui-secondary);
+}
+
+/* Step of a running update in the dialog of the Update button. Its height stays while it is empty. */
+.update-progress-step {
+    min-height: 1.4em;
+    margin-top: 8px;
+    color: var(--ui-secondary);
+}
+
+/* Status colors applied to .tool-name, also reused by the update result panel below */
+.tool-enabled,
+.update-command-panel.update-success {
+    color: #0f0;
+}
+
+.tool-disabled {
+    color: #fb0;
+}
+
+.tool-error,
+.update-command-panel.update-error {
+    color: #f44;
+}
+
+.tool-unregistered {
+    color: #b166ff;
+}
+
+.tool-no-call-param {
+    color: #00e0e0;
+}
+
+/* Same status colors as above, only dimmed down since the vivid neon values are barely
+   readable on a light background, ratio between the colors themselves stays identical */
+html.Theme--white .tool-enabled,
+html.Theme--white .update-command-panel.update-success,
+html.Theme--white .tool-disabled,
+html.Theme--white .tool-error,
+html.Theme--white .update-command-panel.update-error,
+html.Theme--white .tool-unregistered,
+html.Theme--white .tool-no-call-param,
+html.Theme--azure .tool-enabled,
+html.Theme--azure .update-command-panel.update-success,
+html.Theme--azure .tool-disabled,
+html.Theme--azure .tool-error,
+html.Theme--azure .update-command-panel.update-error,
+html.Theme--azure .tool-unregistered,
+html.Theme--azure .tool-no-call-param {
+    filter: brightness(0.7);
+}
+
+/* ========================
+   Tool Details
+   ======================== */
+/* The details slide open through collapsible.css.
+   The padding only exists while the item is open, a closed item would otherwise keep an empty strip below its header. */
+.tool-details {
+    padding: 0 15px;
+}
+
+.tool-item.expanded .tool-details {
+    padding: 15px;
+    border-top: 1px solid var(--input-border-color);
+}
+
+.tool-details-inner {}
+
+/* One setting of a tool or custom command: the label on the left, its field or text on the right.
+   Every row has the same small gap to the next, also across sections that slide open and closed. */
+.setting-row {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    column-gap: 2rem;
+    align-items: baseline;
+    padding: 6px 0;
+}
+
+.setting-label {
+    font-weight: 600;
+    text-align: right;
+}
+
+/* min-width 0 lets the column shrink below its content, a long line then scrolls inside its field */
+.setting-value {
+    min-width: 0;
+}
+
+.setting-value input[type="text"],
+.setting-value select,
+.setting-value textarea {
+    max-width: 400px;
+}
+
+/* On a narrow screen the label stands above its field */
+@media (max-width: 768px) {
+    .setting-row {
+        grid-template-columns: 1fr;
+        row-gap: 0.5rem;
+    }
+
+    .setting-label {
+        text-align: left;
+    }
+}
+
+/* Hidden state carried per tool item: origin directory and the pre-save snapshot used for conflict detection */
+.tool-origin-dir {}
+
+.tool-original-entry {}
+
+/* Enabled select and every plain text/textarea input inside the details form (call param, update param, notes) */
+.tool-enabled-select {}
+
+.tool-input {}
+
+/* Help icon behind the label of a setting, the tooltip explains it, a click opens the Help at its section */
+.field-help-icon {
+    cursor: help;
+    color: var(--ui-secondary);
+}
+
+.field-help-icon:hover {
+    filter: brightness(1.5);
+}
+
+/* Help icon at the right of a title, a click opens Help at the topic of that section */
+.title-help-icon {
+    cursor: pointer;
+    color: var(--ui-secondary);
+}
+
+.title-help-icon:hover {
+    filter: brightness(1.5);
+}
+
+/* The row that opens a section with its summary.
+   The summary stays centered next to a label of two lines and beside the label on a narrow screen. */
+.summary-row {
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .summary-row {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+/* The labels open their section through collapsible.css, the summary next to them opens it as well */
+.update-section-toggle {}
+
+.update-scripts-toggle {}
+
+.update-section-summary {
+    cursor: pointer;
+}
+
+/* Source and repository stay on one line, a long repository is cut with an ellipsis instead of wrapping */
+.update-section-summary {
+    color: var(--ui-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ========================
+   Tool Commands
+   ======================== */
+
+/* One row per command: name, program dropdown (tool bundles only) and remove icon side by side, the custom path
+   field wraps onto a line of its own below them, a long path needs the whole width */
+.tool-command-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+}
+
+.tool-command-row .tool-command-name {
+    flex: 1 1 35%;
+    min-width: 0;
+}
+
+/* min-width 0 lets the dropdown shrink, so the remove icon stays in the row */
+.tool-command-row .tool-command-path {
+    flex: 1 1 50%;
+    min-width: 0;
+}
+
+/* Comes after the remove icon in the order, so the icon stays on the first line next to the dropdown */
+.tool-command-row .tool-command-custom {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.tool-command-remove {
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.tool-command-remove:hover {
+    color: #f44336;
+}
+
+/* ========================
+   Tool Notes, Info and Buttons
+   ======================== */
+
+/* Link generated by linkify() inside a tool's notes */
+.tool-link {}
+
+/* The same padding and line height as the textarea that replaces it, so the label stays on the line of the text
+   while the notes switch between display and editing */
+.notes-display {
+    padding: 0.5rem;
+    line-height: 2rem;
+}
+
+/* Empty notes take no room, the row then only shows its label */
+.notes-display:empty {
+    display: none;
+}
+
+.notes-textarea {}
+
+.edit-note-icon {
+    cursor: pointer;
+}
+
+.added-date-meta,
+.archive-file-meta,
+.real-name-meta,
+.file-info-meta,
+.update-available-meta,
+.link-problem-meta {
+    text-align: center;
+    margin: 2px 0;
+}
+
+/* A reason can be long (a folder path), it wraps instead of widening the item */
+.link-problem-meta {
+    white-space: normal;
+}
+
+/* The buttons stand in pairs, an item too narrow for all of them wraps a whole pair onto the next line */
+.tool-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.tool-button-pair {
+    display: flex;
+}
+
+.btn-save {}
+
+.btn-update {}
+
+.update-command-panel {
+    text-align: left;
+}
+
+.update-command-panel > label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.update-command-panel > pre {
+    background: var(--mild-background-color);
+    padding: 10px;
+    border-radius: 5px;
+    overflow-x: auto;
+    font-family: monospace;
+    white-space: pre-wrap;
+    margin: 0;
+    border: 1px solid var(--input-border-color);
+}
+
+.update-command-panel:not(:last-child) {
+    margin-bottom: 15px;
+}
+
+/* ========================
+   Status Legend
+   ======================== */
+.tool-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 100px;
+    padding: 10px 14px;
+    background: var(--mild-background-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.tool-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* The help icon of the legend sits at its right end, like the help icons of the section titles */
+.tool-legend > .field-help-icon {
+    align-self: center;
+    margin-left: auto;
+}
+
+/* A long legend text would otherwise squeeze the dot */
+.legend-swatch {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+/* ========================
+   Tag Assign / Delete Modals
+   ======================== */
+
+/* Tag dropdown of the rename modal */
+select.swal-tag-rename-select {}
+
+/* Label and name field of the rename modal, both are shown by select_tag_for_rename() once a tag is chosen */
+label.swal-tag-rename-label {
+    display: block;
+    margin: 12px 0 4px;
+    text-align: left;
+    font-weight: bold;
+}
+
+input.swal-tag-rename-input {}
+
+.swal-tag-assign-list,
+.swal-tag-delete-list {
+    text-align: left;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+/* Search field of the tag dialogs, with room to the list below it */
+.swal-tag-search-wrapper {
+    margin: 0 0 10px;
+}
+
+input.swal-tag-search {}
+
+/* Two columns filled top to bottom, --tag-rows (half of the tags) is set inline by search_function.js.
+   minmax(0, 1fr) lets a column shrink below its content, which the ellipsis of long names needs */
+.swal-tag-two-columns {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--tag-rows), auto);
+    column-gap: 20px;
+}
+
+/* A name wider than its row is cut off with an ellipsis, the full name is shown as tooltip (title) by search_function.js */
+.swal-tag-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The usage count behind a name in the delete modal always stays fully visible */
+.swal-tag-usage {
+    flex-shrink: 0;
+}
+
+/* Identical row look for both modals, user-select keeps a fast double click from highlighting the name */
+.swal-tag-assign-item,
+.swal-tag-delete-item {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+    user-select: none;
+}
+
+.swal-tag-assign-item input[type="checkbox"],
+.swal-tag-delete-item input[type="checkbox"] {
+    pointer-events: none;
+}
+
+.swal-assign-tag-cb {}
+
+.swal-delete-tag-cb {}

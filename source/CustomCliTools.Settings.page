@@ -1,0 +1,204 @@
+Menu="CustomCliTools:3"
+Title="Settings"
+Tag="cogs"
+---
+
+<div class="title"><span class="left"><i class="fa fa-folder-open title"></i>Folder Settings</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('folder_settings')"></i></span></div>
+
+<div>
+    <input type="button" value="Add Tool Folder" onclick="open_add_folder_modal()">
+</div>
+
+<div id="folder-settings-list" class="folder-settings-list"></div>
+<script>load_folder_settings();</script>
+
+<!-- Everything from here to the end of the page is one form with one Apply at the end, the buttons of updates and
+     backups are plain action buttons without a value and are never sent. Apply first applies the update schedules
+     through the plugin, then sends the form to Unraid's own handler, see submit_settings_form() -->
+<form method="POST" action="/update.php" target="progressFrame" onsubmit="return submit_settings_form(event, this)">
+    <input type="hidden" name="#file" value="<?=$plugin?>/<?=$plugin?>.cfg">
+
+    <div class="title"><span class="left"><i class="fa fa-paint-brush title"></i>Appearance</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('display_settings')"></i></span></div>
+
+    <!-- Tool Sorting -->
+    <? render_select_field("Tool Sorting", "tool_sort_order", $cfg_cct['tool_sort_order'] ?? 'name', [
+        "name" => "Name",
+        "path_name" => "Path &amp; Name",
+        "size" => "File Size",
+        "date_added" => "Date Added",
+        "modified" => "Last Modified"
+    ], ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Choose the sorting method for the tool list.<br>
+        - "Name" and "Path &amp; Name" use the display name of a tool where one is set.<br>
+        - "Path &amp; Name" will group tools by their directory first, then the name.<br>
+        - "Date Added" sorts by the timestamp of the very first upload, later edits do not affect it.<br>
+        - "Last Modified" sorts by the file's modification date on disk.</p>
+    </blockquote>
+
+    <!-- Tool Sort Direction -->
+    <? render_select_field("Tool Sort Direction", "tool_sort_direction", $cfg_cct['tool_sort_direction'] ?? 'asc', [
+        "asc" => "Ascending",
+        "desc" => "Descending"
+    ], ""); ?>
+
+    <!-- Tag Sorting -->
+    <? render_select_field("Tag Sorting", "tag_sort_order", $cfg_cct['tag_sort_order'] ?? 'amount_name', [
+        "amount_name" => "Amount &amp; Name",
+        "amount_creation" => "Amount &amp; Creation",
+        "name" => "Name",
+        "creation" => "Creation Date"
+    ], ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Choose the order of the tags in the filter bar and in the tag dialogs.<br>
+        - "Amount &amp; Name" shows the most used tags first, tags with the same amount are sorted by name.<br>
+        - "Amount &amp; Creation" does the same, tags with the same amount are sorted by when they were created.<br>
+        - "Name" sorts alphabetically, upper and lower case are treated the same.<br>
+        - "Creation Date" sorts by when the tags were created.<br>
+        Inside a tool's details the amount is left out, there "Amount &amp; Name" sorts by name and "Amount &amp; Creation" by creation.</p>
+    </blockquote>
+
+    <!-- Tag Sort Direction -->
+    <? render_select_field("Tag Sort Direction", "tag_sort_direction", $cfg_cct['tag_sort_direction'] ?? 'desc', [
+        "asc" => "Ascending",
+        "desc" => "Descending"
+    ], ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Applies to the main criterion of the tag sorting. With an amount sorting, "Descending" shows the most used tags first.
+        Tags that are equal in the main criterion are always sorted by name (A to Z) or by creation (oldest first).</p>
+    </blockquote>
+
+    <!-- Collapse Tags -->
+    <? render_select_field("Collapse Tags After", "tag_collapse_rows", $cfg_cct['tag_collapse_rows'] ?? '3', [
+        "0" => "Don't collapse",
+        "1" => "1 row",
+        "2" => "2 rows",
+        "3" => "3 rows",
+        "4" => "4 rows",
+        "5" => "5 rows",
+        "6" => "6 rows",
+        "8" => "8 rows",
+        "10" => "10 rows"
+    ], ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Number of tag rows shown in the filter bar. Further tags fade out and open with the arrow below them.
+        "Don't collapse" always shows every tag.</p>
+    </blockquote>
+
+    <!-- List Layout -->
+    <? render_select_field("List Layout", "list_layout", $cfg_cct['list_layout'] ?? 'masonry', [
+        "masonry" => "Masonry",
+        "grid" => "Grid"
+    ], ""); ?>
+
+    <blockquote class="inline_help">
+        <p>How the tools and custom commands are arranged.<br>
+        - "Masonry" fills the columns one below the other, an opened entry only pushes down the entries below it.<br>
+        - "Grid" keeps rows, an opened entry makes its whole row taller.</p>
+    </blockquote>
+
+    <!-- Show Legend -->
+    <? render_select_field("Show Legend", "show_legend", $cfg_cct['show_legend'] ?? 'yes'); ?>
+
+    <blockquote class="inline_help">
+        <p>Shows a small color legend below the tool list explaining what the colored names mean.</p>
+    </blockquote>
+
+    <!-- Show File Size -->
+    <? render_select_field("Show File Size", "show_file_size", normalize_meta_placement($cfg_cct['show_file_size'] ?? ''), meta_placement_options, ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Where the size of a tool is shown in the tool list, for a tool bundle the unpacked size of its folder.<br>
+        - "Header" is the line of the tool with its name, visible while the tool is closed.<br>
+        - "Details" is the part above the buttons of an opened tool, next to "Added".</p>
+    </blockquote>
+
+    <!-- Show Modified Date -->
+    <? render_select_field("Show Modified Date", "show_modified_date", normalize_meta_placement($cfg_cct['show_modified_date'] ?? ''), meta_placement_options, ""); ?>
+
+    <blockquote class="inline_help">
+        <p>Where the date the file or folder of a tool was last changed on the disk (e.g. by an update) is shown, "Header" and "Details" as with the file size.
+        "Show Date Added" below is a different date: when the tool was added to the plugin.</p>
+    </blockquote>
+
+    <!-- Show Date Added -->
+    <? render_select_field("Show Date Added", "show_date_added", $cfg_cct['show_date_added'] ?? 'yes'); ?>
+
+    <blockquote class="inline_help">
+        <p>Shows the upload date of a tool inside its expanded details, between Notes and the Save button.</p>
+    </blockquote>
+
+    <!-- Show Command Preview -->
+    <? render_select_field("Show Command Preview", "show_command_preview", $cfg_cct['show_command_preview'] ?? 'yes'); ?>
+
+    <blockquote class="inline_help">
+        <p>Shows the first line of the executed command of a custom command on the right of its alias, visible while the command is closed.</p>
+    </blockquote>
+
+    <!-- Search Fields -->
+    <? render_search_fields_row($cfg_cct['search_fields'] ?? ''); ?>
+
+    <blockquote class="inline_help">
+        <p>What the search fields of the Tools and Custom Commands tabs look at, at least one has to stay ticked.<br>
+        - "Display Name" is the name shown in the list: the display name of a tool (its file name when none is set), the alias of a custom command.<br>
+        - "File Name" is the file or folder name of a tool, custom commands have none.<br>
+        - "Commands" are the command names of a tool and the alias of a custom command.</p>
+    </blockquote>
+
+    <!-- Apply & Done Buttons, Apply saves the whole form including the update settings below -->
+    <input id="btnApply" type="submit" value="Apply" disabled>
+    <input type="button" value="Done" onclick="window.location.href='/Settings';">
+
+    <div class="title"><span class="left"><i class="fa fa-refresh title"></i>Updates</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('scheduled_updates')"></i></span></div>
+
+    <div class="batch-buttons">
+        <input type="button" value="Check for Updates" onclick="execute_update_check()">
+        <input type="button" value="Update All" onclick="execute_all_updates()">
+
+        <!-- Shown while Update All or Check for Updates runs in the background, filled by show_batch_status() -->
+        <span id="batch-running-hint" class="batch-running-hint" hidden>
+            <input type="button" value="Show Progress" onclick="show_batch_progress()">
+            <i class="fa fa-refresh fa-spin"></i>
+            <span class="batch-running-text"></span>
+        </span>
+    </div>
+    <script>watch_batch_status();</script>
+
+    <? render_schedule_row(); ?>
+
+    <blockquote class="inline_help">
+        <p>When the automatic updates run. Every run checks all enabled tools and then does what Update Mode below says.<br>
+        The fixed schedules run at minute 10 of every hour or at 4:10 at night, weekly on Sunday and monthly on the 1st. Custom takes a cron time of five fields, e.g. "0 4 * * *" for every day at 4:00. Only numbers, *, ranges, lists and steps are accepted, a value that cannot exist (e.g. hour 30) is refused.</p>
+    </blockquote>
+
+    <!-- Update Mode, what the scheduled runs do -->
+    <? render_select_field("Update Mode", "update_mode", load_update_schedule()['mode'], update_modes, ""); ?>
+
+    <blockquote class="inline_help">
+        <p>What a scheduled run does with the tools set to Automatic Updates: Yes. Nothing runs while this or the schedule is Disabled.<br>
+        - "Notify only" looks for newer versions, marks them in the tool list and sends an Unraid notification.<br>
+        - "Install and notify" installs them and sends one notification about what was updated and what failed.<br>
+        - "Install silently" installs them and only sends a notification when something failed.<br>
+        Tools set to Automatic Updates: No are only checked and marked in the tool list, never installed. Tools with an update parameter cannot be checked without running them, so they are only updated by the two install modes.</p>
+    </blockquote>
+
+    <!-- Automatic Updates by Default -->
+    <? render_select_field("Automatic Updates by Default", "auto_update_default", $cfg_cct['auto_update_default'] ?? 'yes'); ?>
+
+    <blockquote class="inline_help">
+        <p>Whether a tool takes part in automatic updates (Update All and the scheduled runs) as long as its own "Automatic Updates" setting was never saved, new tools included.
+        A tool keeps its own choice once it is saved. Its own Update button and Check for Updates work either way.</p>
+    </blockquote>
+
+    <div class="title"><span class="left"><i class="fa fa-file-archive-o title"></i>Backup</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('backup')"></i></span></div>
+
+    <div>
+        <input type="button" value="Export Backup" onclick="export_tools_backup()">
+        <input type="button" value="Import Backup" onclick="trigger_backup_import()">
+        <input type="file" id="backup-import-input" class="hidden-file-input" accept=".zip" onchange="import_tools_backup(event)">
+    </div>
+</form>

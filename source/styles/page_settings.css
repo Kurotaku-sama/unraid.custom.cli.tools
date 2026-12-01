@@ -1,0 +1,187 @@
+/* ========================
+   Shared Helpers
+   ======================== */
+
+/* Native file inputs are never shown directly, only triggered via a visible button/dropzone */
+.hidden-file-input {
+    display: none;
+}
+
+/* ========================
+   Info Panel
+   ======================== */
+
+/* Check for Updates and Update All, followed by the hint while one of them runs in the background */
+.batch-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 10px;
+}
+
+.batch-running-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 15px;
+    color: var(--ui-secondary);
+}
+
+.batch-running-hint[hidden] {
+    display: none;
+}
+
+/* ========================
+   List Loading Indicator
+   ======================== */
+
+/* Shown by show_list_loading() until a list's first response arrives, spans the full row inside grid lists */
+.list-loading {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 25px;
+    color: var(--ui-secondary);
+}
+
+.list-loading i {
+    font-size: 22px;
+}
+
+/* ========================
+   Folder Settings
+   ======================== */
+
+.folder-settings-list {
+    margin-top: 15px;
+}
+
+.folder-item {
+    background: var(--mild-background-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 3px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.folder-path {
+    font-weight: bold;
+    flex-grow: 1;
+    word-break: break-all;
+}
+
+.folder-missing-note {
+    font-weight: normal;
+    font-size: 11px;
+    color: #f0ad4e;
+    margin-left: 6px;
+}
+
+/* Same reasoning as tool_list.css's theme override block, the vivid neon value is barely
+   readable on a light background, dimmed down while keeping the same color ratio */
+html.Theme--white .folder-missing-note,
+html.Theme--azure .folder-missing-note {
+    filter: brightness(0.7);
+}
+
+.folder-count {
+    font-size: 11px;
+    color: var(--ui-secondary);
+    white-space: nowrap;
+}
+
+.folder-buttons {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.no-folders {
+    padding: 15px;
+    text-align: center;
+    color: var(--ui-secondary);
+}
+
+/* Warning below the path field of the folder dialogs while the typed path lies on /boot/ */
+.boot-path-warning {
+    color: #f0ad4e;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    margin: 0 0 12px;
+}
+
+/* The two warnings sit in paragraphs of their own, the dialog would center them otherwise */
+.boot-path-warning p {
+    text-align: inherit;
+    margin: 0 0 8px;
+}
+
+/* ========================
+   Settings Fields
+   ======================== */
+
+/* One checkbox per search field, side by side with some room between them */
+.search-field-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 16px;
+    cursor: pointer;
+}
+
+/* Cron field of a custom schedule, next to its dropdown */
+.schedule-custom-input {
+    margin-left: 10px;
+    max-width: 200px;
+}
+
+/* Progress of Update All and Check for Updates: the tool being handled and a bar over all tools */
+.batch-progress {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.batch-progress-item {
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+/* Step of the running update, e.g. the download progress. Its height stays while it is empty, nothing jumps. */
+.batch-progress-step {
+    min-height: 1.4em;
+    margin-bottom: 15px;
+    color: var(--ui-secondary);
+}
+
+.batch-progress-overall {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.batch-progress-bar {
+    width: 100%;
+}
+
+/* Text of a finished run without any tool to list */
+.batch-results-empty {
+    text-align: center;
+}
+
+/* Result list of a finished run, long lists scroll inside the dialog */
+.batch-results {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* Note above the buttons of a check result that offers to update the tools it found */
+.batch-update-found-note {
+    margin: 12px 0 0 0;
+    font-size: 0.9em;
+    color: var(--ui-secondary);
+}

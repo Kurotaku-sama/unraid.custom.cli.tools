@@ -1,0 +1,5 @@
+#!/bin/bash
+# Called by Unraid every time the array has started and its disks are mounted
+# Runs the scheduled updates when the schedule follows the start of the array, in the background, so the start of
+# the array never waits for downloads
+/usr/bin/php /usr/local/emhttp/plugins/custom.cli.tools/php/run_updates.php --event array_start > /dev/null 2>&1 &

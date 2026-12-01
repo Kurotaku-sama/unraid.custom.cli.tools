@@ -1,0 +1,14 @@
+Menu="CustomCliTools:4"
+Title="Orphaned Entries"
+Tag="exclamation-triangle"
+---
+
+<div class="title"><span class="left"><i class="fa fa-exclamation-triangle title"></i>Orphaned Entries</span><span class="right"><i class="fa fa-question-circle title-help-icon" title="More about this in Help" onclick="open_help('orphaned')"></i></span></div>
+
+<div class="orphaned-controls">
+    <input type="button" value="Delete All" onclick="delete_all_orphaned()">
+    <input type="button" value="Delete Selected" onclick="delete_selected_orphaned()">
+</div>
+
+<div id="orphaned-list" class="orphaned-list"></div>
+<script>load_orphaned_list();</script>
